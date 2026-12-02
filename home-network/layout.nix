@@ -31,6 +31,10 @@ let
         eth = { # usb dongle
           ip = ip 2;
           mac = "6c:1f:f7:19:86:5d";
+        };
+        kvm = { # via the KVM switch's USB ethernet
+          ip = ip 3;
+          mac = "00:e0:4c:06:44:b8";
           primary = true;
         };
       };
@@ -62,6 +66,11 @@ let
       interfaces.eth = {
         ip = ip 20;
         mac = "a8:72:4d:32:4d:6c";
+      };
+      interfaces.kvm = { # via the KVM switch's USB ethernet
+        ip = ip 21;
+        mac = "00:e0:4c:03:35:b8";
+        primary = true;
       };
       vpn = {
         ip = vpnIp 13;
