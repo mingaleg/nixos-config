@@ -44,15 +44,28 @@ in
   # modesetting has no TearFree, and a compositor's vsync can't help with it.
   services.xserver.videoDrivers = [ "intel" ];
 
-  # nixpkgs 26.05 links xf86-video-intel with -z now, so it fails to load
-  # ("undefined symbol: vbeFree"): X drivers resolve symbols from X modules
-  # that are only loaded later (vbeFree lives in libint10), which only works
-  # with lazy binding. Same bug and fix as xf86-video-amdgpu in nixpkgs
-  # (NixOS/nixpkgs#483585). Drop this once nixpkgs does it for intel too.
+  # nixpkgs 26.05's meson-built xf86-video-intel doesn't work as shipped:
+  # - it's linked with -z now, so it fails to load ("undefined symbol:
+  #   vbeFree"): X drivers resolve symbols from X modules that are only
+  #   loaded later (vbeFree lives in libint10), which needs lazy binding.
+  #   Same bug and fix as xf86-video-amdgpu (NixOS/nixpkgs#483585).
+  # - meson doesn't define NDEBUG unless told to, so SNA's debug assertions
+  #   are compiled in, and one of them aborts X on this Gen12 GPU
+  #   ("sna_option_accel_blt: assertion 'sna->kgem.gen < 0120' failed").
+  #   The autotools build it replaced defined NDEBUG by default; so do we,
+  #   and drop the valgrind debugging hooks with it.
+  # - its configureFlags are autotools-only, so meson ignores them; pass the
+  #   DRI default the meson way.
+  # Drop this once nixpkgs builds it like that itself.
   nixpkgs.overlays = [
     (final: prev: {
       xf86-video-intel = prev.xf86-video-intel.overrideAttrs (old: {
         hardeningDisable = (old.hardeningDisable or [ ]) ++ [ "bindnow" ];
+        mesonFlags = (old.mesonFlags or [ ]) ++ [
+          "-Db_ndebug=true"
+          "-Dvalgrind=false"
+          "-Ddefault-dri=3"
+        ];
       });
     })
   ];
