@@ -39,12 +39,29 @@ in
     ];
   };
 
-  # The X server's built-in modesetting driver. Not the old "intel" DDX
-  # (xf86-video-intel): it no longer loads against xorg-server 21.1.24
-  # ("undefined symbol: vbeFree"), which left X - and with it LightDM - unable
-  # to start. modesetting has no TearFree option; use a compositor with vsync
-  # if tearing shows up.
-  services.xserver.videoDrivers = [ "modesetting" ];
+  # Use Intel driver with TearFree option. The panel is rotated in X (below),
+  # and only the intel driver's TearFree keeps that rotation from tearing -
+  # modesetting has no TearFree, and a compositor's vsync can't help with it.
+  services.xserver.videoDrivers = [ "intel" ];
+
+  # nixpkgs 26.05 links xf86-video-intel with -z now, so it fails to load
+  # ("undefined symbol: vbeFree"): X drivers resolve symbols from X modules
+  # that are only loaded later (vbeFree lives in libint10), which only works
+  # with lazy binding. Same bug and fix as xf86-video-amdgpu in nixpkgs
+  # (NixOS/nixpkgs#483585). Drop this once nixpkgs does it for intel too.
+  nixpkgs.overlays = [
+    (final: prev: {
+      xf86-video-intel = prev.xf86-video-intel.overrideAttrs (old: {
+        hardeningDisable = (old.hardeningDisable or [ ]) ++ [ "bindnow" ];
+      });
+    })
+  ];
+
+  # Enable TearFree to prevent screen tearing at X server level
+  services.xserver.deviceSection = ''
+    Option "TearFree" "true"
+    Option "DRI" "3"
+  '';
 
   # Enable wifi support with iwd (provides iwctl)
   # Disable power saving to avoid throughput throttling (AX210 is capable of multi-gigabit)
@@ -53,11 +70,11 @@ in
     settings.General.ManagePowerSave = false;
   };
 
-  # Rotate display to the right at X server level. "DSI-1" is modesetting's
-  # name for the panel (the intel driver called it "DSI1").
+  # Rotate display to the right at X server level ("DSI1" is the intel
+  # driver's name for the panel; modesetting would call it "DSI-1").
   services.xserver.xrandrHeads = [
     {
-      output = "DSI-1";
+      output = "DSI1";
       primary = true;
       monitorConfig = ''
         Option "Rotate" "right"
