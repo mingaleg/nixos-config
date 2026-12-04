@@ -39,14 +39,12 @@ in
     ];
   };
 
-  # Use Intel driver with TearFree option
-  services.xserver.videoDrivers = [ "intel" ];
-
-  # Enable TearFree to prevent screen tearing at X server level
-  services.xserver.deviceSection = ''
-    Option "TearFree" "true"
-    Option "DRI" "3"
-  '';
+  # The X server's built-in modesetting driver. Not the old "intel" DDX
+  # (xf86-video-intel): it no longer loads against xorg-server 21.1.24
+  # ("undefined symbol: vbeFree"), which left X - and with it LightDM - unable
+  # to start. modesetting has no TearFree option; use a compositor with vsync
+  # if tearing shows up.
+  services.xserver.videoDrivers = [ "modesetting" ];
 
   # Enable wifi support with iwd (provides iwctl)
   # Disable power saving to avoid throughput throttling (AX210 is capable of multi-gigabit)
@@ -55,10 +53,11 @@ in
     settings.General.ManagePowerSave = false;
   };
 
-  # Rotate display to the right at X server level
+  # Rotate display to the right at X server level. "DSI-1" is modesetting's
+  # name for the panel (the intel driver called it "DSI1").
   services.xserver.xrandrHeads = [
     {
-      output = "DSI1";
+      output = "DSI-1";
       primary = true;
       monitorConfig = ''
         Option "Rotate" "right"
