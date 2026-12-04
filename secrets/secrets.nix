@@ -30,6 +30,9 @@ wireguardSecrets // {
   # ronove's mingadocs: Django SECRET_KEY
   "mingadocs-secret-key.age".publicKeys = [ mingaleg allHosts ];
 
+  # Linksys Velop admin password, for ronove's linksys-watchdog
+  "linksys-admin-password.age".publicKeys = [ mingaleg allHosts ];
+
   # foreign-agent: WireGuard key and Wi-Fi PSKs (SOLND082_PSK, MINGAHOME_PSK)
   "wireguard-foreign-agent-private.age".publicKeys = [ mingaleg foreignAgent ];
   "foreign-agent-wifi.age".publicKeys = [ mingaleg foreignAgent ];

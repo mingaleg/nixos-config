@@ -17,6 +17,7 @@ in
     ./fleet-deployer.nix
     ./mingadocs.nix
     ./tg-replay.nix
+    ./linksys-watchdog.nix
   ];
 
   networking.hostName = "ronove";
