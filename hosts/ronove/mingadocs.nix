@@ -47,6 +47,9 @@ in
   # ensure-printers.
   services.printing.enable = true;
   services.printing.drivers = [ pkgs.hplip ];
+  # cups-filters' texttopdf asks fontconfig for "monospace"; with no fonts on
+  # the system, plain-text jobs come out as blank pages.
+  fonts.packages = [ pkgs.dejavu_fonts ];
   # mingadocs probes (and caches for an hour) the printer list when it starts;
   # make sure the queue exists by then.
   systemd.services.mingadocs.after = [ "ensure-printers.service" ];
