@@ -38,12 +38,15 @@ in
   users.users.nginx.extraGroups = [ "mingadocs" ];
   users.users.mingaleg.extraGroups = [ "mingadocs" ];
 
-  # Label printing. Local-only CUPS with one driverless queue; the name is what
-  # mingadocs' print settings refer to. The printer takes PWG raster (it's
-  # AirPrint), so cups-filters' generic PPD drives it. Not model "everywhere":
-  # that builds the PPD by querying the printer, so every deploy while it's
-  # off or asleep would fail ensure-printers.
+  # Label printing. Local-only CUPS with one queue; the name is what mingadocs'
+  # print settings refer to. HPLIP's hpcups drives it (no proprietary plugin
+  # needed for this model). cups-filters' generic driverless PWG raster PPD
+  # didn't work: the printer accepted those jobs over IPP and then dropped
+  # them unprinted. Not model "everywhere" either: that builds the PPD by
+  # querying the printer, so every deploy while it's off or asleep would fail
+  # ensure-printers.
   services.printing.enable = true;
+  services.printing.drivers = [ pkgs.hplip ];
   # mingadocs probes (and caches for an hour) the printer list when it starts;
   # make sure the queue exists by then.
   systemd.services.mingadocs.after = [ "ensure-printers.service" ];
@@ -52,7 +55,7 @@ in
       name = "OfficePrinter";
       description = "HP LaserJet MFP M232";
       deviceUri = "ipp://${printer}/ipp/print";
-      model = "drv:///cupsfilters.drv/pwgrast.ppd";
+      model = "HP/hp-laserjet_mfp_m232-m237.ppd.gz";
       ppdOptions.PageSize = "A4";
     }
   ];
