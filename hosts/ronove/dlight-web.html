@@ -64,23 +64,39 @@
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-const controls = ["power", "brightness", "warmth", "blink", "refresh"].map($);
-let busy = false;
+const POLL_MS = 3000;     // re-read the lamp, which other clients may change
+const THROTTLE_MS = 150;  // min gap between slider updates while dragging
+
+// slider element -> API field and how its value is shown
+const sliders = {
+  brightness: { field: "brightness", label: (v) => v + "%" },
+  warmth: { field: "temperature", label: (v) => v + " K" },
+};
+
+let inflight = 0;        // requests on the way
+let dragging = null;     // the slider being held, if any
+let pending = {};        // slider values not sent yet: field -> value
+let flushTimer = null;
+let lastSent = 0;
+// field -> the lamp's value as last reported by the server or sent by us,
+// whichever is newer; a slider value equal to it needs no request.
+let known = {};
 
 function show(state) {
   $("power").textContent = state.on ? "On" : "Off";
   $("power").classList.toggle("on", !!state.on);
-  $("brightness").value = state.brightness;
-  $("brightness-value").textContent = state.brightness + "%";
-  $("warmth").value = state.temperature;
-  $("warmth-value").textContent = state.temperature + " K";
+  for (const [id, s] of Object.entries(sliders)) {
+    known[s.field] = state[s.field];
+    // Don't yank a slider out from under the pointer, or back to an older
+    // value while a newer one is still on its way to the lamp.
+    if ($(id) === dragging || s.field in pending) continue;
+    $(id).value = state[s.field];
+    $(id + "-value").textContent = s.label(state[s.field]);
+  }
 }
 
-async function call(method, path, body) {
-  if (busy) return;
-  busy = true;
-  controls.forEach((c) => (c.disabled = true));
-  $("status").className = "";
+async function send(method, path, body) {
+  inflight++;
   try {
     const response = await fetch(path, {
       method,
@@ -90,28 +106,70 @@ async function call(method, path, body) {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || response.statusText);
     if ("on" in data) show(data);
+    $("status").className = "";
     $("status").textContent = "Updated " + new Date().toLocaleTimeString();
     return data;
   } catch (e) {
     $("status").className = "error";
     $("status").textContent = e.message;
   } finally {
-    busy = false;
-    controls.forEach((c) => (c.disabled = false));
+    inflight--;
   }
 }
 
-const refresh = () => call("GET", "/api/state");
-$("power").onclick = () => call("POST", "/api/toggle");
-$("refresh").onclick = refresh;
-$("blink").onclick = async () => { await call("POST", "/api/blink", { times: 2 }); refresh(); };
-$("brightness").oninput = (e) => ($("brightness-value").textContent = e.target.value + "%");
-$("warmth").oninput = (e) => ($("warmth-value").textContent = e.target.value + " K");
-$("brightness").onchange = (e) => call("POST", "/api/state", { brightness: +e.target.value });
-$("warmth").onchange = (e) => call("POST", "/api/state", { temperature: +e.target.value });
+// Slider changes are coalesced: one update in flight at a time, at most one
+// per THROTTLE_MS, always carrying the latest values - so dragging moves the
+// lamp along, and wherever the slider is released is what gets sent last.
+function schedule(delay) {
+  if (!flushTimer) flushTimer = setTimeout(flush, delay);
+}
 
-refresh();
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+async function flush() {
+  flushTimer = null;
+  for (const [field, value] of Object.entries(pending)) {
+    if (known[field] === value) delete pending[field];
+  }
+  if (!Object.keys(pending).length) return;
+  if (inflight) return schedule(30);
+  const wait = THROTTLE_MS - (Date.now() - lastSent);
+  if (wait > 0) return schedule(wait);
+  const body = pending;
+  pending = {};
+  Object.assign(known, body);
+  lastSent = Date.now();
+  await send("POST", "/api/state", body);
+  if (Object.keys(pending).length) schedule(0);
+}
+
+for (const [id, s] of Object.entries(sliders)) {
+  const el = $(id);
+  el.addEventListener("pointerdown", () => (dragging = el));
+  el.addEventListener("input", () => {
+    $(id + "-value").textContent = s.label(el.value);
+    pending[s.field] = +el.value;
+    schedule(0);
+  });
+  el.addEventListener("change", () => {
+    pending[s.field] = +el.value;
+    schedule(0);
+  });
+}
+window.addEventListener("pointerup", () => (dragging = null));
+window.addEventListener("pointercancel", () => (dragging = null));
+
+function poll() {
+  if (document.hidden || inflight || dragging || Object.keys(pending).length) return;
+  send("GET", "/api/state");
+}
+
+$("power").onclick = () => send("POST", "/api/toggle");
+$("refresh").onclick = () => send("GET", "/api/state");
+$("blink").onclick = async () => { await send("POST", "/api/blink", { times: 2 }); poll(); };
+
+for (const id of ["power", "brightness", "warmth", "blink", "refresh"]) $(id).disabled = false;
+send("GET", "/api/state");
+setInterval(poll, POLL_MS);
+document.addEventListener("visibilitychange", poll);
 </script>
 </body>
 </html>
