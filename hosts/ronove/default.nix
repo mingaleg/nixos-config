@@ -18,6 +18,7 @@ in
     ./mingadocs.nix
     ./tg-replay.nix
     ./linksys-watchdog.nix
+    ./dlight.nix
   ];
 
   networking.hostName = "ronove";

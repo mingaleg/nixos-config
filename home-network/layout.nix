@@ -105,6 +105,15 @@ let
       };
     };
 
+    # Google dLight desk lamp (ESP32, 2.4 GHz only), controlled locally from
+    # ronove with `dlight` - see hosts/ronove/dlight.nix.
+    dlight = {
+      interfaces.wlan = {
+        ip = ip 40;
+        mac = "50:d2:13:03:1f:2a";
+      };
+    };
+
     keenetic = {
       interfaces.eth = {
         ip = ip 252;
