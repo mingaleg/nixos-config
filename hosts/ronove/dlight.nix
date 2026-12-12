@@ -1,11 +1,14 @@
 { config, pkgs, ... }:
 
-# `dlight` on ronove: controls the Google dLight desk lamp (layout.nix:
-# machines.dlight) over its local JSON-over-TCP protocol - no cloud, no
-# account. `dlight state|on|off|bright N|warmth K|blink [N]|info`.
+# The Google dLight desk lamp (layout.nix: machines.dlight), controlled from
+# ronove over its local JSON-over-TCP protocol - no cloud, no account:
+# - `dlight state|on|off|bright N|warmth K|blink [N]|info` on the command line;
+# - dlight-web: a web UI and JSON API, served as http://dlight.ronove by
+#   web-proxy.nix (LAN and VPN only). See dlight-web.py for the API.
 
 let
   layout = import ../../home-network/layout.nix;
+  lampIp = layout.machines.dlight.interfaces.wlan.ip;
 
   # Not in nixpkgs. Stdlib only; reviewed at this revision (v2.1.0): no HTTP
   # calls, no subprocesses, no file access.
@@ -33,17 +36,74 @@ let
     libraries = [ dlight-client ];
     flakeIgnore = [ "E501" ];
   } (builtins.replaceStrings [ "@lampIp@" "@deviceIdFile@" ] [
-    layout.machines.dlight.interfaces.wlan.ip
+    lampIp
     config.age.secrets.dlight-device-id.path
   ] (builtins.readFile ./dlight.py));
+
+  dlight-web = pkgs.writers.writePython3 "dlight-web" {
+    libraries = [ dlight-client ];
+    flakeIgnore = [ "E501" ];
+  } (builtins.readFile ./dlight-web.py);
 in
 {
-  # Read by `dlight`, which mingaleg runs.
-  age.secrets.dlight-device-id = {
-    file = ../../secrets/dlight-device-id.age;
-    owner = "mingaleg";
-    mode = "0400";
+  options.dlight-web.listen = {
+    address = pkgs.lib.mkOption {
+      type = pkgs.lib.types.str;
+      default = "127.0.0.1";
+      readOnly = true;
+    };
+    port = pkgs.lib.mkOption {
+      type = pkgs.lib.types.port;
+      default = 8096;
+      readOnly = true;
+    };
   };
 
-  environment.systemPackages = [ dlight ];
+  config = {
+    # Read by `dlight`, which mingaleg runs; dlight-web gets it as a systemd
+    # credential.
+    age.secrets.dlight-device-id = {
+      file = ../../secrets/dlight-device-id.age;
+      owner = "mingaleg";
+      mode = "0400";
+    };
+
+    environment.systemPackages = [ dlight ];
+
+    systemd.services.dlight-web = {
+      description = "dLight lamp web UI and API";
+      wantedBy = [ "multi-user.target" ];
+      wants = [ "network-online.target" ];
+      after = [ "network-online.target" ];
+
+      environment = {
+        DLIGHT_IP = lampIp;
+        DLIGHT_WEB_INDEX = "${./dlight-web.html}";
+        LISTEN_ADDRESS = config.dlight-web.listen.address;
+        LISTEN_PORT = toString config.dlight-web.listen.port;
+      };
+
+      serviceConfig = {
+        ExecStart = dlight-web;
+        DynamicUser = true;
+        LoadCredential = [ "device-id:${config.age.secrets.dlight-device-id.path}" ];
+        Restart = "on-failure";
+        RestartSec = 5;
+
+        NoNewPrivileges = true;
+        PrivateTmp = true;
+        PrivateDevices = true;
+        ProtectSystem = "strict";
+        ProtectHome = true;
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        ProtectControlGroups = true;
+        RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
+        RestrictNamespaces = true;
+        LockPersonality = true;
+        MemoryDenyWriteExecute = true;
+        SystemCallArchitectures = "native";
+      };
+    };
+  };
 }

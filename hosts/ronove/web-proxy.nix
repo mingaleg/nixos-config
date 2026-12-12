@@ -1,9 +1,9 @@
 { config, lib, ... }:
 
 # nginx owns port 80 on ronove and routes by name: fleet-deployer.ronove to the
-# deployer, docs.ronove to mingadocs, tg-replay.ronove to tg-replay, anything
-# else (ronove, pi.hole, the bare IP) to the Pi-hole web interface, which
-# pihole.webProxied moves to loopback.
+# deployer, docs.ronove to mingadocs, tg-replay.ronove to tg-replay,
+# dlight.ronove to the lamp app, anything else (ronove, pi.hole, the bare IP)
+# to the Pi-hole web interface, which pihole.webProxied moves to loopback.
 # pegasus.ronove lives with the rest of the file share in nginx-www.nix.
 
 let
@@ -67,6 +67,18 @@ in
         extraConfig = proxyHeaders + ''
           proxy_read_timeout 300s;
         '';
+      };
+    };
+
+    # The dLight lamp's web UI and API (dlight.nix). The lamp itself is
+    # dlight.home.mingalev.net; this is the app on ronove that drives it.
+    # No login, like the lamp: LAN and VPN only.
+    virtualHosts."dlight.ronove" = {
+      serverAliases = [ "dlight.ronove.${layout.domain}" ];
+      extraConfig = lanAndVpnOnly;
+      locations."/" = {
+        proxyPass = "http://${config.dlight-web.listen.address}:${toString config.dlight-web.listen.port}";
+        extraConfig = proxyHeaders;
       };
     };
 

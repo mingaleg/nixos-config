@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dLight</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #fff; --text: #1f1d1a; --muted: #6f6a62;
+    --accent: #e0a33a; --line: #e4e1db; --off: #c9c5bd; --err: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513; --card: #211f1c; --text: #ece9e3; --muted: #9b958b;
+      --accent: #f0b24a; --line: #34312c; --off: #4a463f; --err: #f2b8b5;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center;
+    background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, sans-serif; padding: 16px;
+  }
+  main {
+    width: 100%; max-width: 380px; background: var(--card);
+    border: 1px solid var(--line); border-radius: 16px; padding: 24px;
+  }
+  h1 { margin: 0 0 20px; font-size: 1.2rem; font-weight: 600; }
+  #power {
+    width: 100%; padding: 18px; border: 0; border-radius: 12px; cursor: pointer;
+    font: inherit; font-size: 1.1rem; font-weight: 600;
+    background: var(--off); color: var(--text); transition: background .2s;
+  }
+  #power.on { background: var(--accent); color: #1f1d1a; }
+  label { display: block; margin-top: 22px; color: var(--muted); font-size: .9rem; }
+  label span { float: right; color: var(--text); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; margin-top: 8px; accent-color: var(--accent); }
+  #warmth { accent-color: var(--accent); }
+  .row { display: flex; gap: 8px; margin-top: 24px; }
+  .row button {
+    flex: 1; padding: 10px; border: 1px solid var(--line); border-radius: 10px;
+    background: transparent; color: var(--text); font: inherit; cursor: pointer;
+  }
+  #status { margin-top: 16px; min-height: 1.4em; color: var(--muted); font-size: .85rem; }
+  #status.error { color: var(--err); }
+  button:disabled, input:disabled { opacity: .5; cursor: wait; }
+</style>
+</head>
+<body>
+<main>
+  <h1>dLight</h1>
+  <button id="power" disabled>…</button>
+  <label>Brightness <span id="brightness-value">–</span>
+    <input id="brightness" type="range" min="0" max="100" step="1" disabled>
+  </label>
+  <label>Warmth <span id="warmth-value">–</span>
+    <input id="warmth" type="range" min="2600" max="6000" step="100" disabled>
+  </label>
+  <div class="row">
+    <button id="blink" disabled>Blink</button>
+    <button id="refresh" disabled>Refresh</button>
+  </div>
+  <div id="status"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const controls = ["power", "brightness", "warmth", "blink", "refresh"].map($);
+let busy = false;
+
+function show(state) {
+  $("power").textContent = state.on ? "On" : "Off";
+  $("power").classList.toggle("on", !!state.on);
+  $("brightness").value = state.brightness;
+  $("brightness-value").textContent = state.brightness + "%";
+  $("warmth").value = state.temperature;
+  $("warmth-value").textContent = state.temperature + " K";
+}
+
+async function call(method, path, body) {
+  if (busy) return;
+  busy = true;
+  controls.forEach((c) => (c.disabled = true));
+  $("status").className = "";
+  try {
+    const response = await fetch(path, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || response.statusText);
+    if ("on" in data) show(data);
+    $("status").textContent = "Updated " + new Date().toLocaleTimeString();
+    return data;
+  } catch (e) {
+    $("status").className = "error";
+    $("status").textContent = e.message;
+  } finally {
+    busy = false;
+    controls.forEach((c) => (c.disabled = false));
+  }
+}
+
+const refresh = () => call("GET", "/api/state");
+$("power").onclick = () => call("POST", "/api/toggle");
+$("refresh").onclick = refresh;
+$("blink").onclick = async () => { await call("POST", "/api/blink", { times: 2 }); refresh(); };
+$("brightness").oninput = (e) => ($("brightness-value").textContent = e.target.value + "%");
+$("warmth").oninput = (e) => ($("warmth-value").textContent = e.target.value + " K");
+$("brightness").onchange = (e) => call("POST", "/api/state", { brightness: +e.target.value });
+$("warmth").onchange = (e) => call("POST", "/api/state", { temperature: +e.target.value });
+
+refresh();
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+</script>
+</body>
+</html>
