@@ -1,8 +1,11 @@
 { config, pkgs, ... }:
 
 # Keeps the Linksys Velop's 2.4 GHz radio working - see linksys-watchdog.py for
-# what goes wrong and why rewriting the radio settings is the cure. Logs every
-# check and fix: `journalctl -u linksys-watchdog`.
+# what goes wrong and why rewriting the radio settings is the cure.
+#
+# History: `journalctl -u linksys-watchdog` lists only incidents and errors
+# (routine checks aren't logged), and every incident is also kept in
+# /var/lib/linksys-watchdog/events.tsv, which journal rotation doesn't touch.
 
 let
   layout = import ../../home-network/layout.nix;
@@ -31,6 +34,10 @@ in
       DynamicUser = true;
       StateDirectory = "linksys-watchdog";
       LoadCredential = [ "password:${config.age.secrets.linksys-admin-password.path}" ];
+      # Keep the journal to incidents and errors: drops the script's routine
+      # "as it should be" lines and systemd's own start/finish lines, which
+      # would otherwise be thousands a day at a one-minute interval.
+      LogLevelMax = "notice";
 
       NoNewPrivileges = true;
       PrivateTmp = true;
@@ -50,9 +57,11 @@ in
 
   systemd.timers.linksys-watchdog = {
     wantedBy = [ "timers.target" ];
+    # Every jump knocks the Ring devices off until the next check: keep it short.
     timerConfig = {
       OnBootSec = "2min";
-      OnUnitActiveSec = "5min";
+      OnUnitActiveSec = "1min";
+      AccuracySec = "5s";
     };
   };
 }
