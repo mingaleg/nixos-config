@@ -65,7 +65,7 @@
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
           home-manager.backupFileExtension = "backup";
-          home-manager.users.mingaleg = import ./home.nix;
+          home-manager.users.mingaleg = import ./home/desktop.nix;
           home-manager.extraSpecialArgs = inputs;
         }
       ];
@@ -85,7 +85,7 @@
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.backupFileExtension = "backup";
-              home-manager.users.mingaleg = import ./home-mingapred.nix;
+              home-manager.users.mingaleg = import ./hosts/mingapred/home.nix;
               home-manager.extraSpecialArgs = inputs;
             }
           ];
@@ -102,7 +102,7 @@
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.backupFileExtension = "backup";
-              home-manager.users.mingaleg = import ./home-mingamini.nix;
+              home-manager.users.mingaleg = import ./hosts/mingamini/home.nix;
               home-manager.extraSpecialArgs = inputs;
             }
           ];
@@ -165,7 +165,7 @@
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.backupFileExtension = "backup";
-              home-manager.users.mingaleg = import ./home-ronove.nix;
+              home-manager.users.mingaleg = import ./hosts/ronove/home.nix;
               home-manager.extraSpecialArgs = inputs;
             }
           ];

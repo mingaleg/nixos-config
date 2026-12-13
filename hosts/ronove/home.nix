@@ -1,7 +1,7 @@
 { config, pkgs, lib, ... }:
 
 {
-  imports = [ ./home-server.nix ];
+  imports = [ ../../home/server.nix ];
 
   programs.ssh.settings."github" = {
     header = "Host github.com";

@@ -1,7 +1,7 @@
 { config, pkgs, ... }:
 
 let
-  layout = import ./home-network/layout.nix;
+  layout = import ../home-network/layout.nix;
 in
 {
   home.username = "mingaleg";
