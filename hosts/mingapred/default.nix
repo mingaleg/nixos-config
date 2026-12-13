@@ -36,6 +36,18 @@
     ];
   };
 
+  # Screen layout: the laptop panel sits to the left of the 4K monitor and
+  # lower, so their bottom edges roughly line up (1080 + 737 ~ 2160 - 340).
+  # Positions came out of arandr; xrandrHeads can't express this because
+  # eDP-1-1 is a PRIME sink output rather than an nvidia one.
+  # mkAfter: the PRIME module appends its own `xrandr --auto` to this script,
+  # which would otherwise undo the positioning below.
+  services.xserver.displayManager.setupCommands = lib.mkAfter ''
+    ${pkgs.xorg.xrandr}/bin/xrandr \
+      --output HDMI-0  --primary --mode 3840x2160 --pos 1920x0 \
+      --output eDP-1-1           --mode 1920x1080 --pos 0x737
+  '';
+
   # If the HDMI monitor stays dark in this mode, suspect the KVM, not PRIME.
   # The nvidia connector only latches a display that is asserting hotplug when
   # X starts: a KVM parked on another input leaves card1-HDMI-A-1 reading
