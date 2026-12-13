@@ -1,5 +1,8 @@
 { config, pkgs, lib, ... }:
 
+let
+  layout = import ../../home-network/layout.nix;
+in
 {
   imports =
     [
@@ -102,5 +105,13 @@
   # settings for stateful data, like file locations and database versions
   # on your system were taken. It's perfectly fine and recommended to leave
   # this value at the release version of the first install of this system.
+  # ronove's fleet-deployer deploys this host as root (deploy rights are root
+  # anyway), so mingaleg keeps its sudo password. Same restriction mingamini
+  # uses: the key only works from ronove's LAN address, or its tunnel address
+  # when the laptop is away and reached over the VPN.
+  users.users.root.openssh.authorizedKeys.keys = [
+    ''from="${layout.machines.ronove.interfaces.eth.ip},10.200.0.2" ${pkgs.lib.fileContents ../../ssh-keys/fleet-deployer.pub}''
+  ];
+
   system.stateVersion = "26.05"; # Did you read the comment?
 }

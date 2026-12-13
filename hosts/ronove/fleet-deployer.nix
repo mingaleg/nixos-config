@@ -47,6 +47,12 @@ in
         target = "mingamini.${layout.domain}";
         user = "root";
       };
+      # A laptop, so expect it to read as unreachable whenever it is asleep,
+      # closed or off the LAN. Deployed as root, like mingamini.
+      mingapred = {
+        target = "mingapred.${layout.domain}";
+        user = "root";
+      };
     };
   };
 
@@ -70,6 +76,10 @@ in
     mingamini = {
       hostNames = [ "mingamini.${layout.domain}" ];
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIARNXDv35BAzNUx4276PvXYAs0wgoJL+KMQMtTJTDM1G";
+    };
+    mingapred = {
+      hostNames = [ "mingapred.${layout.domain}" ];
+      publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILjE7GpBZUw3DflPiKZSP0ifWt43KIVQ+h/dcqkCerFJ";
     };
   };
 }
