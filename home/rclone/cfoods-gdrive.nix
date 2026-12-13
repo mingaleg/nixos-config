@@ -2,7 +2,7 @@
 { ... }:
 
 {
-  imports = [ ./rclone.nix ];
+  imports = [ ./. ];
 
   rcloneMounts = {
     # oleg@consensusfoods.com's own Drive
