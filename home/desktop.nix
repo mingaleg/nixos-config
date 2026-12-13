@@ -1,7 +1,7 @@
 { config, pkgs, nix-vscode-extensions, ... }:
 
 {
-  imports = [ ./common.nix ];
+  imports = [ ./common.nix ./picom.nix ];
 
   # set cursor size and dpi for 4k monitor
   xresources.properties = {
@@ -59,7 +59,7 @@
     TERMINAL = "ghostty";
   };
 
-  # i3, i3blocks, rofi, and picom configuration managed via Nix
+  # i3, i3blocks and rofi configuration managed via Nix (picom: home/picom.nix)
   home.file = {
     ".config/i3/config".source = ../etc/i3/config;
     ".config/i3blocks/config".source = ../etc/i3blocks/config;
@@ -75,7 +75,6 @@
       source = ../etc/rofi;
       recursive = true;
     };
-    ".config/picom/picom.conf".source = ../etc/picom/picom.conf;
     ".config/ghostty/config.ghostty".text = ''
       theme = Broadcast
       window-decoration = none

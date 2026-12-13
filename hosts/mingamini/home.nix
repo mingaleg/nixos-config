@@ -3,6 +3,9 @@
 {
   imports = [ ../../home/desktop.nix ../../home/rclone/cfoods-gdrive.nix ];
 
+  # X here runs the intel driver, which does tear-free itself (see default.nix).
+  picomBackend = "xrender";
+
   programs.ssh.settings."github" = {
     header = "Host github.com";
     IdentityFile = "~/.ssh/mingaleg-1password";
