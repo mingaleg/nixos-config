@@ -40,6 +40,12 @@
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Declarative partitioning, used to install mingapred.
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   nixConfig = {
@@ -51,7 +57,7 @@
     ];
   };
 
-  outputs = { self, nixpkgs, home-manager, nixos-raspberrypi, agenix, ... }@inputs:
+  outputs = { self, nixpkgs, home-manager, nixos-raspberrypi, agenix, disko, ... }@inputs:
     let
       home-manager-modules = [
         home-manager.nixosModules.home-manager
@@ -66,6 +72,25 @@
     in
     {
       nixosConfigurations = {
+        # Acer Predator laptop, dual-booted with Windows 11
+        "mingapred" = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = inputs;
+          modules = [
+            agenix.nixosModules.default
+            disko.nixosModules.disko
+            ./hosts/mingapred
+            home-manager.nixosModules.home-manager
+            {
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+              home-manager.backupFileExtension = "backup";
+              home-manager.users.mingaleg = import ./home-mingapred.nix;
+              home-manager.extraSpecialArgs = inputs;
+            }
+          ];
+        };
+
         "mingamini" = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = inputs;
