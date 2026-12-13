@@ -11,6 +11,11 @@
   # xrender path - that backend composites on the CPU and costs ~140 fps.
   picomBackend = "glx";
 
+  programs.ssh.settings."github" = {
+    header = "Host github.com";
+    IdentityFile = "~/.ssh/mingaleg-1password";
+  };
+
   home.packages = with pkgs; [
     google-chrome
   ];
