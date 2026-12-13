@@ -23,15 +23,10 @@
   age.identityPaths = [ "/root/.ssh/agenix-hosts" ];
 
   # Hybrid graphics. The laptop panel and the USB-C DisplayPort hang off the
-  # Iris Xe, the HDMI port off the RTX 3060. The iGPU is primary and the 3060
-  # sleeps until asked for (`nvidia-offload <cmd>`); the HDMI monitor is driven
-  # with the 3060 as an output sink (reverse sync).
-  #
-  # PRIME sync (3060 primary, rendering everything) looks tempting but makes
-  # the HDMI port dead: the connector reports permanently disconnected, with
-  # no EDID, no hotplug event and monitor_present 0 on its audio codec. The
-  # Arch install this replaced ran offload too, with the same open modules.
-  # See the sync specialisation below if you want to retry it.
+  # Iris Xe, the HDMI port off the RTX 3060. The 3060 is primary and renders
+  # everything (PRIME sync): the HDMI monitor is driven natively, and the
+  # iGPU only scans out to the laptop panel. Costs battery life, as the 3060
+  # never powers down.
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
@@ -41,6 +36,14 @@
     ];
   };
 
+  # If the HDMI monitor stays dark in this mode, suspect the KVM, not PRIME.
+  # The nvidia connector only latches a display that is asserting hotplug when
+  # X starts: a KVM parked on another input leaves card1-HDMI-A-1 reading
+  # disconnected, with 0 bytes of EDID and monitor_present 0 on its audio
+  # codec, which looks exactly like a dead port. Power-cycle the KVM onto this
+  # input and reboot. If a KVM turns out to drop the pin for good, pin the
+  # output instead, with Option "ConnectedMonitor" "DFP-0" and a "CustomEDID"
+  # dump in the nvidia device section rather than switching off sync.
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.nvidia = {
@@ -48,29 +51,25 @@
     modesetting.enable = true;
     # Save and restore VRAM across suspend and hibernate
     powerManagement.enable = true;
-    powerManagement.finegrained = true;
     prime = {
-      offload.enable = true;
-      offload.enableOffloadCmd = true;
-      reverseSync.enable = true;
+      sync.enable = true;
       intelBusId = "PCI:0:2:0";
       nvidiaBusId = "PCI:1:0:0";
     };
   };
 
-  # Second boot menu entry: the 3060 is primary and renders everything (PRIME
-  # sync), so the laptop panel gets native dGPU performance and the card never
-  # powers down. HDMI DOES NOT WORK in this mode - see above. Kept for when the
-  # external monitor is unplugged anyway.
-  specialisation.sync.configuration = {
-    system.nixos.tags = [ "sync" ];
+  # Second boot menu entry for running on battery: the iGPU is primary and the
+  # 3060 sleeps until asked for (`nvidia-offload <cmd>`). HDMI still works,
+  # with the 3060 as an output sink (reverse sync).
+  specialisation.battery.configuration = {
+    system.nixos.tags = [ "battery" ];
     hardware.nvidia = {
-      powerManagement.finegrained = lib.mkForce false;
+      powerManagement.finegrained = true;
       prime = {
-        offload.enable = lib.mkForce false;
-        offload.enableOffloadCmd = lib.mkForce false;
-        reverseSync.enable = lib.mkForce false;
-        sync.enable = true;
+        sync.enable = lib.mkForce false;
+        offload.enable = true;
+        offload.enableOffloadCmd = true;
+        reverseSync.enable = true;
       };
     };
   };
