@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running `nixos-help`).
 
-{ config, pkgs, callPackage, nix-vscode-extensions, ... }:
+{ config, lib, pkgs, callPackage, nix-vscode-extensions, ... }:
 
 {
   imports =
@@ -38,7 +38,8 @@
   services.xserver = {
     enable = true;
     xkb.layout = "us,ru";
-    xkb.options = "grp:caps_toggle";
+    # Switch layout with both Alts together; hosts can override this.
+    xkb.options = lib.mkDefault "grp:alts_toggle";
 
     desktopManager = {
       xterm.enable = false;

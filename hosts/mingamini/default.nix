@@ -83,6 +83,9 @@ in
     settings.General.ManagePowerSave = false;
   };
 
+  # Switch layout with Caps Lock here, instead of the default Alt+Alt
+  services.xserver.xkb.options = "grp:caps_toggle";
+
   # Rotate display to the right at X server level ("DSI1" is the intel
   # driver's name for the panel; modesetting would call it "DSI-1").
   services.xserver.xrandrHeads = [
