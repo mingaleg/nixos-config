@@ -5,8 +5,8 @@ Protect mount points while nothing is mounted
 ---
 
 When a disk or share is missing, its mount point is a plain directory on the system disk. On ronove,
-`/mnt/pegasus` is then `root:root 755`: Samba (as `mingaleg`) can't write there, but root can. The
-laptops' `/mnt/pegasus` is safe already: the automounter refuses writes.
+`/mnt/pegasus` is then `root:root 755`: Samba (as `mingaleg`) can't write there, but root can. On the
+laptops the automounter refuses writes, but only until it gives up (below); then it's the same.
 
 - [ ] A module in `core-common` that sets `chattr +i` on the mount point of every mount a host can
       run without (`nofail`, `noauto`, `_netdev`), so new mounts are covered without repetition.
@@ -19,6 +19,15 @@ laptops' `/mnt/pegasus` is safe already: the automounter refuses writes.
   - Cover it with a VM test: mounted, unmounted, and mounting over an immutable directory.
 - [ ] Make Samba on ronove require the Pegasus mount, as mingadocs does. A share that goes offline is
       better than one that looks empty, which sync tools could take for deleted files.
+
+Keep the laptops' Pegasus automount from giving up
+---
+
+- [ ] When ronove refuses the connection a few times in a row, `mnt-pegasus.automount` fails with
+      `mount-start-limit-hit` and stays down after the share is back. Until then:
+      `systemctl reset-failed mnt-pegasus.{mount,automount}; systemctl start mnt-pegasus.automount`.
+- [ ] `modules/pegasus-mount.nix` mounts with `uid=1001`, which is `mingaleg` on mingamini but not on
+      mingapred (1000). It still works there through the group.
 
 Don't scan every disk on ronove's deploys
 ---
