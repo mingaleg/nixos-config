@@ -1,6 +1,35 @@
 TODO
 ===
 
+Pegasus: replace both drives
+---
+
+On 2026-12-27 one of the two mirrored drives (3 TB) in the Promise Pegasus2 R2+ failed: reads break at
+one spot, then everything fails until a power cycle. It failed in both slots, so the enclosure is
+probably fine. The mirror now runs on the other drive, equally old, in the bottom slot. The enclosure
+showed only solid blue lights during the failure; orange means degraded.
+
+- [ ] Buy one 3.5" SATA drive: 7,200 RPM (the manual asks for it), CMR, at least 3 TB.
+- [ ] Refresh the backup, and check that it covers everything worth keeping.
+- [ ] Fit the new drive in the empty top slot. Never put the faulty drive in next to the good one: a
+      rebuild could go the wrong way. If the rebuild doesn't start by itself, the new drive may have to
+      be set up in Promise's utility (macOS or Windows).
+- [ ] Read-test the whole disk. The mirror takes reads from the two drives in alternating 32 MiB
+      blocks, so errors in only odd or only even blocks point at one drive.
+- [ ] Then replace the other old drive the same way.
+- [ ] Wipe or destroy the old drives, and delete the temporary backup.
+
+Swapping one by one keeps the size at 3 TB, whatever the new drives hold. More needs a new array, which
+erases both drives.
+
+Pegasus: notice a failing drive early
+---
+
+- [ ] A timer on ronove that reads samples across the whole Pegasus disk (even and odd 32 MiB blocks,
+      directly from the device, not the cache) and alerts on any error. Also alert on kernel I/O
+      errors for the disk between runs.
+- [ ] Decide where alerts go.
+
 Protect mount points while nothing is mounted
 ---
 
