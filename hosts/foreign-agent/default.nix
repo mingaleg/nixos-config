@@ -39,7 +39,7 @@
   # Anything else is a `nix shell nixpkgs#...` away.
   environment.systemPackages = with pkgs; [
     vim htop tmux curl
-    ethtool iproute2 usbutils
+    ethtool iproute2
     wireguard-tools nmap
   ];
 

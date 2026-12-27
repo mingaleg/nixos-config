@@ -16,6 +16,10 @@ in
   networking.hosts.${layout.machines.ronove.interfaces.eth.ip} =
     lib.mkAfter [ "nix-strays.ronove" ]; # after its own names (hosts-file.nix)
 
+  environment.systemPackages = with pkgs; [
+    usbutils
+  ];
+
   nixpkgs.config.allowUnfree = true;
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
