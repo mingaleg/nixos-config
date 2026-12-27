@@ -1,7 +1,7 @@
 { config, lib, ... }:
 
 # nginx owns port 80 on ronove and routes by name: pi.ronove (and pi.hole) to
-# the Pi-hole web interface, which pihole.webProxied moves to loopback,
+# the Pi-hole web interface, which pihole.webProxied moves to port 8081,
 # fleet-deployer.ronove to the deployer, docs.ronove to mingadocs,
 # tg-replay.ronove to tg-replay, dlight.ronove to the lamp app,
 # nix-strays.ronove to the nix-strays collector. ronove itself is a page that

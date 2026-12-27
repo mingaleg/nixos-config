@@ -67,7 +67,8 @@ let
     && !(lib.hasInfix "already present" upstreamSetupScript);
 
   # Where FTL's webserver listens when a reverse proxy owns port 80.
-  webBackend = "127.0.0.1:8081";
+  proxiedPort = 8081;
+  webBackend = "127.0.0.1:${toString proxiedPort}";
 
   # The address a machine's bare name means: its `primary` interface, or its
   # only one. Mirrors the choice modules/hosts-file.nix makes for /etc/hosts.
@@ -125,8 +126,9 @@ in
       type = lib.types.bool;
       default = false;
       description = ''
-        Serve the web interface on loopback only (`pihole.webBackend`) for a
-        reverse proxy to expose, instead of on port 80 directly.
+        Leave port 80 to a reverse proxy, which reaches the web interface at
+        `pihole.webBackend`. It is also open to the LAN on that port, so that
+        http://<ip>:8081 still works when DNS or the proxy doesn't.
       '';
     };
 
@@ -141,7 +143,7 @@ in
   config = {
     services.pihole-web = {
       enable = true;
-      ports = if config.pihole.webProxied then [ webBackend ] else [ 80 ];
+      ports = [ (if config.pihole.webProxied then proxiedPort else 80) ];
     };
 
     services.pihole-ftl = {
@@ -150,8 +152,8 @@ in
       # Open firewall ports
       openFirewallDNS = true;                      # Port 53 for DNS
       openFirewallDHCP = config.pihole.dhcpActive;  # Ports 67/68 for DHCP
-      # Port 80 for web interface. When proxied the port is loopback-only (and
-      # upstream's port parser can't read an "addr:port" anyway).
+      # Port 80 for web interface. When proxied, its port is opened to the LAN
+      # only, below.
       openFirewallWebserver = !config.pihole.webProxied;
 
       settings = {
@@ -229,6 +231,9 @@ in
         }
       ];
     };
+
+    networking.firewall.interfaces.${config.pihole.interface}.allowedTCPPorts =
+      lib.mkIf config.pihole.webProxied [ proxiedPort ];
 
     # See `needsSetupPatch` above - re-adding an already-registered blocklist is
     # a no-op, not a failure. Every other API error still fails the unit.

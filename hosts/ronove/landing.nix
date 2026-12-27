@@ -5,6 +5,8 @@
 
 let
   layout = import ../../home-network/layout.nix;
+  ip = layout.machines.ronove.interfaces.eth.ip;
+  port = lib.last (lib.splitString ":" config.pihole.webBackend);
 
   # <name>.ronove, in the order shown.
   services = [
@@ -40,10 +42,12 @@ let
         main { max-width: 920px; margin: 0 auto; padding: 40px 16px; }
         h1 { margin: 0 0 20px; font-size: 26px; }
         ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-        a { display: grid; gap: 4px; align-content: start; height: 100%; box-sizing: border-box; padding: 16px; color: inherit; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
-        a:hover { border-color: var(--accent); }
+        li a { display: grid; gap: 4px; align-content: start; height: 100%; box-sizing: border-box; padding: 16px; color: inherit; text-decoration: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+        li a:hover { border-color: var(--accent); }
         a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         span { color: var(--muted); font-size: 14px; }
+        p { margin: 24px 0 0; color: var(--muted); font-size: 14px; }
+        p a { color: var(--accent); }
         small { color: var(--accent); font-size: 13px; }
       </style>
     </head>
@@ -53,6 +57,7 @@ let
         <ul>
     ${lib.concatMapStringsSep "\n" item services}
         </ul>
+        <p>If DNS is down, Pi-hole is also at <a href="http://${ip}:${port}/">${ip}:${port}</a>.</p>
       </main>
     </body>
     </html>
@@ -65,7 +70,7 @@ in
   services.nginx.virtualHosts."landing" = {
     serverName = "ronove";
     # The bare IP too, without a redirect: it should work when DNS doesn't.
-    serverAliases = [ "ronove.${layout.domain}" layout.machines.ronove.interfaces.eth.ip ];
+    serverAliases = [ "ronove.${layout.domain}" ip ];
     locations."= /" = {
       root = page;
       tryFiles = "/index.html =404";
