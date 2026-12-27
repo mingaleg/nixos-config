@@ -1,10 +1,11 @@
 { config, lib, ... }:
 
-# nginx owns port 80 on ronove and routes by name: fleet-deployer.ronove to the
-# deployer, docs.ronove to mingadocs, tg-replay.ronove to tg-replay,
-# dlight.ronove to the lamp app, nix-strays.ronove to the nix-strays collector,
-# anything else (ronove, pi.hole, the bare IP)
-# to the Pi-hole web interface, which pihole.webProxied moves to loopback.
+# nginx owns port 80 on ronove and routes by name: pi.ronove (and pi.hole) to
+# the Pi-hole web interface, which pihole.webProxied moves to loopback,
+# fleet-deployer.ronove to the deployer, docs.ronove to mingadocs,
+# tg-replay.ronove to tg-replay, dlight.ronove to the lamp app,
+# nix-strays.ronove to the nix-strays collector. ronove itself is a page that
+# links to them all (landing.nix); every new site must be added there.
 # pegasus.ronove lives with the rest of the file share in nginx-www.nix.
 
 let
@@ -98,10 +99,8 @@ in
       };
     };
 
-    virtualHosts."pihole" = {
-      default = true;
-      serverName = "ronove";
-      serverAliases = [ "ronove.${layout.domain}" config.services.pihole-web.hostName ];
+    virtualHosts."pi.ronove" = {
+      serverAliases = [ "pi.ronove.${layout.domain}" config.services.pihole-web.hostName ];
       locations."/" = {
         proxyPass = "http://${config.pihole.webBackend}";
         extraConfig = proxyHeaders;

@@ -11,6 +11,7 @@ in
     ../../modules/network-tuning.nix
     ./nginx-www.nix
     ./web-proxy.nix
+    ./landing.nix
     ./samba-server.nix
     ./pihole.nix
     ./wireguard-vpn.nix
