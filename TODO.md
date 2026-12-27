@@ -9,14 +9,21 @@ one spot, then everything fails until a power cycle. It failed in both slots, so
 probably fine. The mirror now runs on the other drive, equally old, in the bottom slot. The enclosure
 showed only solid blue lights during the failure; orange means degraded.
 
-- [ ] Buy one 3.5" SATA drive: 7,200 RPM (the manual asks for it), CMR, at least 3 TB.
-- [ ] Refresh the backup, and check that it covers everything worth keeping.
+**Status, 2026-12-27:** Pegasus is in service on the one good drive, checked and error-free, with no
+redundancy. The first replacement is ordered and due on 2026-12-31.
+
+- [x] Buy one 3.5" SATA drive: 7,200 RPM (the manual asks for it), CMR, at least 3 TB. Ordered: Seagate
+      IronWolf Pro 4 TB (ST4000NTZ01). Promise's list for the R2+ has only the Toshiba DT01ACA300, so
+      it may be rejected: then return it, and mirror two SSDs on ronove over USB instead.
+- [ ] When it arrives: check the seal, the model on the label, and the serial number in Seagate's
+      warranty checker.
+- [ ] Refresh the backup before fitting it, and check that it covers everything worth keeping.
 - [ ] Fit the new drive in the empty top slot. Never put the faulty drive in next to the good one: a
       rebuild could go the wrong way. If the rebuild doesn't start by itself, the new drive may have to
       be set up in Promise's utility (macOS or Windows).
 - [ ] Read-test the whole disk. The mirror takes reads from the two drives in alternating 32 MiB
       blocks, so errors in only odd or only even blocks point at one drive.
-- [ ] Then replace the other old drive the same way.
+- [ ] Only then buy a second drive, and replace the other old one the same way.
 - [ ] Wipe or destroy the old drives, and delete the temporary backup.
 
 Swapping one by one keeps the size at 3 TB, whatever the new drives hold. More needs a new array, which
