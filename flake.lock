@@ -393,11 +393,11 @@
         "uv2nix": "uv2nix_2"
       },
       "locked": {
-        "lastModified": 1795042460,
-        "narHash": "sha256-XTH94aLW2ChTRQ9pdn3yJEzaaDm+oE9mZWy9mypx4Xg=",
+        "lastModified": 1798396620,
+        "narHash": "sha256-LlFZ8H21HFLbWQYqcXXEfHbatyDoiTxzcktzbdvdsx8=",
         "owner": "mingaleg",
         "repo": "tg-replay",
-        "rev": "3f6be0bf45894d57cf14236ff47d1632e56a3c14",
+        "rev": "b2a13f396a7ae95dca4167f80554099b83656c40",
         "type": "github"
       },
       "original": {
