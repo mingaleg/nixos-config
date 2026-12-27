@@ -1,6 +1,11 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, nix-strays, ... }:
 
 {
+  imports = [ nix-strays.nixosModules.default ];
+
+  # Count packages used ad hoc; see them with `nix-strays report`.
+  services.nix-strays.enable = lib.mkDefault true;
+
   nixpkgs.config.allowUnfree = true;
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];

@@ -1,4 +1,4 @@
-{ config, pkgs, lib, nix-strays, ... }:
+{ config, pkgs, lib, ... }:
 
 let
   layout = import ../../home-network/layout.nix;
@@ -9,11 +9,7 @@ in
       ./hardware-configuration.nix
       ./disko.nix
       ../../modules/core-desktop
-      nix-strays.nixosModules.default
     ];
-
-  # Count packages used ad hoc; see them with `nix-strays report`.
-  services.nix-strays.enable = true;
 
   # Use the systemd-boot EFI boot loader. It lists Windows' boot manager from
   # the shared ESP by itself.

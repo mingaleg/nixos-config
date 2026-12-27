@@ -38,6 +38,9 @@ in
 
   networking.hostName = "foreign-agent-recovery";
 
+  # Nobody works on the stick; it boots, reflashes and powers off.
+  services.nix-strays.enable = false;
+
   # Must differ from the SD image's labels and IDs: both disks are attached
   # while this runs, and "/" is found by label.
   sdImage = {
