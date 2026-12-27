@@ -16,6 +16,7 @@ in
     ./wireguard-vpn.nix
     ./fleet-deployer.nix
     ./mingadocs.nix
+    ./nix-strays.nix
     ./tg-replay.nix
     ./linksys-watchdog.nix
     ./dlight.nix

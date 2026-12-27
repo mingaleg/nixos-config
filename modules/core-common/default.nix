@@ -1,10 +1,20 @@
 { config, pkgs, lib, nix-strays, ... }:
 
+let
+  layout = import ../../home-network/layout.nix;
+in
 {
   imports = [ nix-strays.nixosModules.default ];
 
-  # Count packages used ad hoc; see them with `nix-strays report`.
-  services.nix-strays.enable = lib.mkDefault true;
+  # Count packages used ad hoc; see them with `nix-strays report`, or for the
+  # whole fleet at http://nix-strays.ronove (hosts/ronove/nix-strays.nix).
+  services.nix-strays = {
+    enable = lib.mkDefault true;
+    collectorUrl = "http://nix-strays.ronove";
+  };
+  # Not every host uses Pi-hole, which is what knows ronove's service names.
+  networking.hosts.${layout.machines.ronove.interfaces.eth.ip} =
+    lib.mkAfter [ "nix-strays.ronove" ]; # after its own names (hosts-file.nix)
 
   nixpkgs.config.allowUnfree = true;
 

@@ -2,7 +2,8 @@
 
 # nginx owns port 80 on ronove and routes by name: fleet-deployer.ronove to the
 # deployer, docs.ronove to mingadocs, tg-replay.ronove to tg-replay,
-# dlight.ronove to the lamp app, anything else (ronove, pi.hole, the bare IP)
+# dlight.ronove to the lamp app, nix-strays.ronove to the nix-strays collector,
+# anything else (ronove, pi.hole, the bare IP)
 # to the Pi-hole web interface, which pihole.webProxied moves to loopback.
 # pegasus.ronove lives with the rest of the file share in nginx-www.nix.
 
@@ -79,6 +80,21 @@ in
       locations."/" = {
         proxyPass = "http://${config.dlight-web.listen.address}:${toString config.dlight-web.listen.port}";
         extraConfig = proxyHeaders;
+      };
+    };
+
+    # No login. Every host reports here, vps from its end of the tunnel.
+    virtualHosts."nix-strays.ronove" = {
+      serverAliases = [ "nix-strays.ronove.${layout.domain}" ];
+      extraConfig = ''
+        allow 10.200.0.1; # vps
+      '' + lanAndVpnOnly;
+      locations."/" = {
+        proxyPass = "http://${config.services.nix-strays-collector.listen.address}:${toString config.services.nix-strays-collector.listen.port}";
+        # Each push is a host's whole history.
+        extraConfig = proxyHeaders + ''
+          client_max_body_size 20m;
+        '';
       };
     };
 
