@@ -62,7 +62,10 @@ in
           done
           # Check if home gateway is reachable via any non-wg interface (bypasses tunnel)
           for iface in $(${pkgs.iproute2}/bin/ip link show | ${pkgs.gawk}/bin/awk -F': ' '/^[0-9]+:/{print $2}' | grep -v -E '^(wg|lo)'); do
-            ${pkgs.iputils}/bin/ping -c1 -W2 -I "$iface" "$HOME_GATEWAY" >/dev/null 2>&1 && return 0
+            # A single lost ping must not bring the VPN up at home
+            for _ in 1 2 3; do
+              ${pkgs.iputils}/bin/ping -c1 -W2 -I "$iface" "$HOME_GATEWAY" >/dev/null 2>&1 && return 0
+            done
           done
           return 1
         }
@@ -80,7 +83,10 @@ in
     };
   };
 
-  # Watch for IP address changes (wifi/ethernet connect/disconnect) and trigger the check
+  # Watch for IP address changes (wifi/ethernet connect/disconnect) and trigger the check.
+  # IPv4 only: the check uses nothing else, and routers refresh IPv6 addresses all the time.
+  # One change prints several lines, so wait for 2s of quiet and check once; starting the
+  # check per line hits systemd's start limit, which can drop the last, decisive one.
   systemd.services.wg-home-network-monitor = {
     description = "Trigger wg-home autoconnect on network changes";
     after = [ "network.target" ];
@@ -89,7 +95,8 @@ in
       Type = "simple";
       Restart = "always";
       ExecStart = pkgs.writeShellScript "wg-home-network-monitor" ''
-        ${pkgs.iproute2}/bin/ip monitor address | while read -r _line; do
+        ${pkgs.iproute2}/bin/ip -4 monitor address | while read -r _line; do
+          while read -r -t 2 _line; do :; done
           systemctl start wg-home-autoconnect.service 2>/dev/null || true
         done
       '';
