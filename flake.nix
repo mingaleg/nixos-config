@@ -24,6 +24,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Counts packages used ad hoc (nix-shell -p and the like), to find ones
+    # worth adding to this config.
+    nix-strays = {
+      url = "github:mingaleg/nix-strays";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Document scanning + ARN label web app, served on ronove as docs.ronove.
     mingadocs = {
       url = "github:mingaleg/mingadocs";

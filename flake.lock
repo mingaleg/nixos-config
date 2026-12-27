@@ -135,6 +135,26 @@
         "type": "github"
       }
     },
+    "nix-strays": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798392526,
+        "narHash": "sha256-PxUQtlY3pf60DemGvkueJU32SdI2WT65b7TPPCzZUiI=",
+        "owner": "mingaleg",
+        "repo": "nix-strays",
+        "rev": "cac64fd83f2a8e30005c7fe38d42c138efd2118b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mingaleg",
+        "repo": "nix-strays",
+        "type": "github"
+      }
+    },
     "nix-vscode-extensions": {
       "inputs": {
         "nixpkgs": "nixpkgs"
@@ -356,6 +376,7 @@
         "fleet-deployer": "fleet-deployer",
         "home-manager": "home-manager",
         "mingadocs": "mingadocs",
+        "nix-strays": "nix-strays",
         "nix-vscode-extensions": "nix-vscode-extensions",
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_3",
