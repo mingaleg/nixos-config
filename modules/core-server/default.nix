@@ -10,6 +10,11 @@
     (builtins.readFile ../../ssh-keys/fleet-deployer.pub)
   ];
 
+  environment.systemPackages = with pkgs; [
+    dmidecode
+    pciutils
+  ];
+
   # Agenix configuration
   age.identityPaths = [ "/root/.ssh/agenix-hosts" ];
 

@@ -15,6 +15,7 @@
     alacritty
     feh
     vlc
+    mpv
     wireshark
     telegram-desktop
     slack

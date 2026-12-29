@@ -17,6 +17,8 @@ in
     lib.mkAfter [ "nix-strays.ronove" ]; # after its own names (hosts-file.nix)
 
   environment.systemPackages = with pkgs; [
+    dust
+    dysk
     usbutils
   ];
 
