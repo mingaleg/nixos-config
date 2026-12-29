@@ -1,33 +1,34 @@
 TODO
 ===
 
-Pegasus: replace both drives
+Pegasus: replace the second old drive
 ---
 
-On 2026-12-27 one of the two mirrored drives (3 TB) in the Promise Pegasus2 R2+ failed: reads break at
-one spot, then everything fails until a power cycle. It failed in both slots, so the enclosure is
-probably fine. The mirror now runs on the other drive, equally old, in the bottom slot. The enclosure
-showed only solid blue lights during the failure; orange means degraded.
+On 2026-12-27 one of the two mirrored drives (3 TB) in the Promise Pegasus2 R2+ failed: reads broke at
+one spot, then everything failed until a power cycle. The enclosure showed only solid blue lights.
 
-**Status, 2026-12-27:** Pegasus is in service on the one good drive, checked and error-free, with no
-redundancy. The first replacement is ordered and due on 2026-12-31.
+**Status, 2026-12-29:** the mirror is whole again and Pegasus is in service. The new drive (Seagate
+IronWolf Pro 4 TB) is in the top slot; the enclosure accepted it, though Promise doesn't list it. The
+files match the backup taken before the swap, and the filesystem is clean. A read of the whole disk is
+running. The bottom drive is still an old Toshiba DT01ACA300, probably as old as the one that failed.
 
-- [x] Buy one 3.5" SATA drive: 7,200 RPM (the manual asks for it), CMR, at least 3 TB. Ordered: Seagate
-      IronWolf Pro 4 TB (ST4000NTZ01). Promise's list for the R2+ has only the Toshiba DT01ACA300, so
-      it may be rejected: then return it, and mirror two SSDs on ronove over USB instead.
-- [ ] When it arrives: check the seal, the model on the label, and the serial number in Seagate's
-      warranty checker.
-- [ ] Refresh the backup before fitting it, and check that it covers everything worth keeping.
-- [ ] Fit the new drive in the empty top slot. Never put the faulty drive in next to the good one: a
-      rebuild could go the wrong way. If the rebuild doesn't start by itself, the new drive may have to
-      be set up in Promise's utility (macOS or Windows).
-- [ ] Read-test the whole disk. The mirror takes reads from the two drives in alternating 32 MiB
-      blocks, so errors in only odd or only even blocks point at one drive.
-- [ ] Only then buy a second drive, and replace the other old one the same way.
-- [ ] Wipe or destroy the old drives, and delete the temporary backup.
+- [x] Replace the failed drive.
+- [ ] Check the result of the full read: `journalctl -u pegasus-fullread` on ronove. The mirror takes
+      reads from the two drives in alternating 32 MiB blocks, so errors in only odd or only even blocks
+      point at one drive.
+- [ ] If it passed, buy a second drive of the same model, and check its warranty by serial number.
+- [ ] Replace the bottom drive the way that worked for the top one:
+  1. Refresh the backup and verify it.
+  2. Stop Samba and mingadocs, and unmount Pegasus.
+  3. With the enclosure on, swap the drive. The rebuild starts by itself: main light orange, new drive
+     blinking orange, old drive blinking blue. It took under 9 hours.
+  4. When all lights are solid blue, compare the files with the backup, mount, and read the whole disk.
+- [ ] Never put an old drive back in next to a new one: a rebuild could go the wrong way.
+- [ ] Wipe or destroy the old drives, and delete the temporary backups.
+- [ ] Deploy ronove, which was left out while Pegasus ran on one drive.
 
-Swapping one by one keeps the size at 3 TB, whatever the new drives hold. More needs a new array, which
-erases both drives.
+The size stays 3 TB, whatever the new drives hold. More needs a new array, made in Promise's utility
+(macOS or Windows), which erases both drives.
 
 Pegasus: notice a failing drive early
 ---
