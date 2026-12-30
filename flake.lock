@@ -98,11 +98,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798654212,
-        "narHash": "sha256-+MoYwB4VfrcdLxC0rxRjhLM+UpRwX65IdNFA8+F+Uwo=",
+        "lastModified": 1798655136,
+        "narHash": "sha256-9kO3R/CDHfec9gf7Pflz7Wc52HMW81MG+ODD8c/6kgE=",
         "owner": "mingaleg",
         "repo": "hilink-inbox",
-        "rev": "801d972048201cc007bd5fb9d00c2e3bbece0c3e",
+        "rev": "9e9aa49810b698b94c3e4fa4b4d7a045a69a0921",
         "type": "github"
       },
       "original": {
