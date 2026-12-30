@@ -24,7 +24,6 @@ found no errors. The bottom drive is still an old Toshiba DT01ACA300, probably a
   4. When all lights are solid blue, compare the files with the backup, mount, and read the whole disk.
 - [ ] Never put an old drive back in next to a new one: a rebuild could go the wrong way.
 - [ ] Wipe or destroy the old drives, and delete the temporary backups.
-- [ ] Deploy ronove, which was left out while Pegasus ran on one drive.
 
 The size stays 3 TB, whatever the new drives hold. More needs a new array, made in Promise's utility
 (macOS or Windows), which erases both drives.
