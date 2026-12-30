@@ -7,16 +7,15 @@ Pegasus: replace the second old drive
 On 2026-12-27 one of the two mirrored drives (3 TB) in the Promise Pegasus2 R2+ failed: reads broke at
 one spot, then everything failed until a power cycle. The enclosure showed only solid blue lights.
 
-**Status, 2026-12-29:** the mirror is whole again and Pegasus is in service. The new drive (Seagate
+**Status, 2026-12-30:** the mirror is whole again and Pegasus is in service. The new drive (Seagate
 IronWolf Pro 4 TB) is in the top slot; the enclosure accepted it, though Promise doesn't list it. The
-files match the backup taken before the swap, and the filesystem is clean. A read of the whole disk is
-running. The bottom drive is still an old Toshiba DT01ACA300, probably as old as the one that failed.
+files match the backup taken before the swap, and the filesystem is clean. A read of the whole disk
+found no errors. The bottom drive is still an old Toshiba DT01ACA300, probably as old as the one that failed.
 
 - [x] Replace the failed drive.
-- [ ] Check the result of the full read: `journalctl -u pegasus-fullread` on ronove. The mirror takes
-      reads from the two drives in alternating 32 MiB blocks, so errors in only odd or only even blocks
-      point at one drive.
-- [ ] If it passed, buy a second drive of the same model, and check its warranty by serial number.
+- [x] Read the whole disk. The mirror takes reads from the two drives in alternating 32 MiB blocks, so
+      errors in only odd or only even blocks point at one drive, and one pass reads half of each.
+- [ ] Buy a second drive of the same model, and check its warranty by serial number.
 - [ ] Replace the bottom drive the way that worked for the top one:
   1. Refresh the backup and verify it.
   2. Stop Samba and mingadocs, and unmount Pegasus.
