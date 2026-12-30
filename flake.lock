@@ -91,6 +91,26 @@
         "type": "github"
       }
     },
+    "hilink-inbox": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798653199,
+        "narHash": "sha256-EQzYAaJzV91Rrj+i+P3Y7UNYZ+eF/NtAaOppksG1GVI=",
+        "owner": "mingaleg",
+        "repo": "hilink-inbox",
+        "rev": "1d012952c2dd472eb5fe7188603b95e37bb2981e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mingaleg",
+        "repo": "hilink-inbox",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -394,6 +414,7 @@
         "agenix": "agenix",
         "disko": "disko",
         "fleet-deployer": "fleet-deployer",
+        "hilink-inbox": "hilink-inbox",
         "home-manager": "home-manager",
         "mingadocs": "mingadocs",
         "nix-index-database": "nix-index-database",

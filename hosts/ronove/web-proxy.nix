@@ -4,7 +4,8 @@
 # the Pi-hole web interface, which pihole.webProxied moves to port 8081,
 # fleet-deployer.ronove to the deployer, docs.ronove to mingadocs,
 # tg-replay.ronove to tg-replay, dlight.ronove to the lamp app,
-# nix-strays.ronove to the nix-strays collector. ronove itself is a page that
+# nix-strays.ronove to the nix-strays collector, modem.ronove to the modem's
+# SMS. ronove itself is a page that
 # links to them all (landing.nix); every new site must be added there.
 # pegasus.ronove lives with the rest of the file share in nginx-www.nix.
 
@@ -80,6 +81,17 @@ in
       extraConfig = lanAndVpnOnly;
       locations."/" = {
         proxyPass = "http://${config.dlight-web.listen.address}:${toString config.dlight-web.listen.port}";
+        extraConfig = proxyHeaders;
+      };
+    };
+
+    # Has its own login, but shows login codes sent by SMS and can send from
+    # that number: no further than the LAN and VPN.
+    virtualHosts."modem.ronove" = {
+      serverAliases = [ "modem.ronove.${layout.domain}" ];
+      extraConfig = lanAndVpnOnly;
+      locations."/" = {
+        proxyPass = "http://${config.services.hilink-inbox.listen.address}:${toString config.services.hilink-inbox.listen.port}";
         extraConfig = proxyHeaders;
       };
     };

@@ -14,6 +14,7 @@ let
     { name = "fleet-deployer"; title = "Fleet deployer"; about = "What each host runs, and deploys"; }
     { name = "nix-strays"; title = "Nix strays"; about = "Packages used but not configured"; }
     { name = "docs"; title = "Documents"; about = "Scanned papers and their labels"; }
+    { name = "modem"; title = "SMS"; about = "Text messages on the modem's number"; }
     { name = "tg-replay"; title = "Telegram replay"; about = "Reposts from an old Telegram channel"; }
     { name = "dlight"; title = "dLight"; about = "The office lamp"; }
     { name = "pegasus"; title = "Pegasus files"; about = "Public files on the big disk"; }

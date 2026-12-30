@@ -43,6 +43,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # SMS from the HiLink modem, served on ronove as modem.ronove.
+    hilink-inbox = {
+      url = "github:mingaleg/hilink-inbox";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Telegram channel replayer, served on ronove as tg-replay.ronove.
     tg-replay = {
       url = "github:mingaleg/tg-replay";
