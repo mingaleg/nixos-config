@@ -1,10 +1,18 @@
-{ config, pkgs, lib, nix-strays, ... }:
+{ config, pkgs, lib, nix-index-database, nix-strays, ... }:
 
 let
   layout = import ../../home-network/layout.nix;
 in
 {
-  imports = [ nix-strays.nixosModules.default ];
+  imports = [
+    nix-index-database.nixosModules.default
+    nix-strays.nixosModules.default
+  ];
+
+  # `, foo` runs foo without installing it, whatever package it is in, and an
+  # unknown command says which packages have it. The index is as old as
+  # flake.lock: `nix flake update nix-index-database`.
+  programs.nix-index-database.comma.enable = lib.mkDefault true;
 
   # Count packages used ad hoc; see them with `nix-strays report`, or for the
   # whole fleet at http://nix-strays.ronove (hosts/ronove/nix-strays.nix).

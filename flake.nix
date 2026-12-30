@@ -24,6 +24,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Prebuilt index of which package has which command, for comma.
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Counts packages used ad hoc (nix-shell -p and the like), to find ones
     # worth adding to this config.
     nix-strays = {
