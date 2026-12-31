@@ -182,11 +182,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798395017,
-        "narHash": "sha256-7IoH8k/MyMShUMraM/iV7BNzFR4wXH0RgnjWbGE7Q1Y=",
+        "lastModified": 1798758907,
+        "narHash": "sha256-04Cg4K2QJVVMnH2e8v7eMqrDjv4jVJ+CinuY/1Co3xo=",
         "owner": "mingaleg",
         "repo": "nix-strays",
-        "rev": "1157c6ee36eddddfa05a108552388fabddd5cc0f",
+        "rev": "734a18234d664a520dfc6d776595774a0803643f",
         "type": "github"
       },
       "original": {
