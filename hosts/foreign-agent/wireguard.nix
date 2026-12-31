@@ -1,25 +1,21 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, layout, ... }:
 
 let
-  layout = import ../../home-network/layout.nix;
-  vpsPublicKey = "TnZpPk/diUblm/aQG/dm9yqFPCnfjQrZ/g5xwoAcChU=";
-  homeNet = "${layout.network.prefix}.0/${toString layout.network.prefixLength}";
+  vps = layout.vpn.server;
+  homeNet = layout.network.cidr;
 in
 {
-  age.secrets.wireguard-foreign-agent-private = {
-    file = ../../secrets/wireguard-foreign-agent-private.age;
-    owner = "root";
-    group = "systemd-network";
-    mode = "0440";
-  };
+  imports = [ ../../modules/wireguard-key.nix ];
+
+  wireguardKey.secret = "wireguard-foreign-agent-private";
 
   # Road-warrior peer on vps's wg-clients (derived there from layout.nix), so
   # it's reachable as foreign-agent / 10.100.0.33 from other VPN clients and,
   # via ronove, from the home LAN.
   networking.wireguard.interfaces.wg-home = {
-    ips = [ "${layout.machines.foreign-agent.vpn.ip}/24" ];
-    privateKeyFile = config.age.secrets.wireguard-foreign-agent-private.path;
-    mtu = 1380;
+    ips = [ "${layout.machines.foreign-agent.vpn.ip}/${toString layout.vpn.prefixLength}" ];
+    privateKeyFile = config.wireguardKey.path;
+    mtu = layout.vpn.mtu;
 
     # The home LAN has to be in allowedIPs, or packets from home LAN clients
     # (forwarded by ronove without NAT) are dropped. But as a plain route it
@@ -29,9 +25,9 @@ in
     allowedIPsAsRoutes = false;
     peers = [
       {
-        publicKey = vpsPublicKey;
-        allowedIPs = [ "10.100.0.0/24" homeNet ];
-        endpoint = "home-gw.mingalev.net:51820";
+        inherit (vps) publicKey;
+        allowedIPs = [ layout.vpn.cidr homeNet ];
+        endpoint = "${vps.host}:${toString layout.vpn.port}";
         persistentKeepalive = 25;
         # Boot often races Wi-Fi association; keep retrying DNS for the endpoint.
         dynamicEndpointRefreshSeconds = 60;
@@ -57,7 +53,7 @@ in
       [ "$uptime" -gt 3600 ] || exit 0
 
       last=$(${pkgs.wireguard-tools}/bin/wg show wg-home latest-handshakes 2>/dev/null \
-        | ${pkgs.gawk}/bin/awk -v k="${vpsPublicKey}" '$1 == k { print $2 }')
+        | ${pkgs.gawk}/bin/awk -v k="${vps.publicKey}" '$1 == k { print $2 }')
       age=$(( $(date +%s) - ''${last:-0} ))
       if [ "$age" -gt 3600 ]; then
         echo "No handshake with vps for ''${age}s, rebooting"

@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 
 {
   imports = [ ../../modules/pihole.nix ];
@@ -9,8 +9,17 @@
   pihole.dhcpActive = true;
 
   # Services on ronove get their own names (fleet-deployer.ronove,
-  # pegasus.ronove), told apart by nginx on port 80 - see web-proxy.nix,
+  # pegasus.ronove), told apart by nginx on port 80 - see ./web,
   # which also fronts the Pi-hole web interface itself.
   pihole.wildcardMachines = [ "ronove" ];
   pihole.webProxied = true;
+
+  webSites.pi = {
+    title = "Pi-hole";
+    about = "DNS, DHCP and ad blocking";
+    position = 10;
+    aliases = [ config.services.pihole-web.hostName ];
+    proxyTo = config.pihole.webBackend;
+    lanAndVpnOnly = false; # has a login
+  };
 }

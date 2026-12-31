@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, layout, ... }:
 
 # Keeps the Linksys Velop's 2.4 GHz radio working - see linksys-watchdog.py for
 # what goes wrong and why rewriting the radio settings is the cure.
@@ -8,14 +8,12 @@
 # /var/lib/linksys-watchdog/events.tsv, which journal rotation doesn't touch.
 
 let
-  layout = import ../../home-network/layout.nix;
-
   watchdog = pkgs.writers.writePython3 "linksys-watchdog" {
     flakeIgnore = [ "E501" ];
   } (builtins.readFile ./linksys-watchdog.py);
 in
 {
-  age.secrets.linksys-admin-password.file = ../../secrets/linksys-admin-password.age;
+  age.secrets.linksys-admin-password.file = ../../../secrets/linksys-admin-password.age;
 
   systemd.services.linksys-watchdog = {
     description = "Put the Linksys 2.4 GHz radio back on its channel";

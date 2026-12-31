@@ -1,8 +1,5 @@
-{ config, pkgs, lib, nix-index-database, nix-strays, ... }:
+{ config, pkgs, lib, nix-index-database, nix-strays, layout, ... }:
 
-let
-  layout = import ../../home-network/layout.nix;
-in
 {
   imports = [
     nix-index-database.nixosModules.default

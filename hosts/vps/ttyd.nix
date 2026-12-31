@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, layout, ... }:
 
 {
   age.secrets.ttyd-password = {
@@ -46,7 +46,7 @@
     # (34.39.81.90); *.mingalev.net resolves elsewhere, so this is the name
     # HTTP-01 can validate against. A dedicated name just needs an A record
     # added in Cloud DNS and this string changed.
-    virtualHosts."home-gw.mingalev.net" = {
+    virtualHosts.${layout.vpn.server.host} = {
       enableACME = true;
       forceSSL = true;
 

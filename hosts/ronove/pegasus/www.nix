@@ -1,8 +1,6 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, layout, ... }:
 
 let
-  layout = import ../../home-network/layout.nix;
-
   pegasusWww = {
     root = "/mnt/pegasus/www";
     extraConfig = ''
@@ -24,15 +22,17 @@ in
 
       locations."/" = pegasusWww;
     };
-
-    # Same share on port 80 under its own name; :6278 stays for old links.
-    # The name resolves via pihole.wildcardMachines (see pihole.nix).
-    virtualHosts."pegasus.ronove" = {
-      serverAliases = [ "pegasus.ronove.${layout.domain}" ];
-      locations."/" = pegasusWww;
-    };
   };
 
   # Open port 6278 in the firewall
   networking.firewall.allowedTCPPorts = [ 6278 ];
+
+  # The same files on port 80; :6278 stays for old links.
+  webSites.pegasus = {
+    title = "Pegasus files";
+    about = "Public files on the big disk";
+    position = 80;
+    locations."/" = pegasusWww;
+    lanAndVpnOnly = false; # meant to be public
+  };
 }

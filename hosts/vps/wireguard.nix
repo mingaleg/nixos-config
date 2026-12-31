@@ -1,7 +1,8 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, layout, ... }:
 
 let
-  layout = import ../../home-network/layout.nix;
+  inherit (layout.vpn) tunnel;
+  modem = "${layout.machines.modem.interfaces.usb.ip}/32";
 
   # Road-warrior WireGuard peers are auto-derived from any machine in
   # layout.nix that has a `vpn = { ip; publicKey; }` block.
@@ -12,30 +13,26 @@ let
   }) vpnPeers;
 in
 {
-  # Agenix secret for WireGuard private key
-  age.secrets.wireguard-vps-private = {
-    file = ../../secrets/wireguard-vps-private.age;
-    owner = "root";
-    group = "systemd-network";
-    mode = "0440";
-  };
+  imports = [ ../../modules/wireguard-key.nix ];
+
+  wireguardKey.secret = "wireguard-vps-private";
 
   networking.wireguard.interfaces = {
     # Tunnel to ronove (home network gateway)
     wg-pi = {
-      ips = [ "10.200.0.1/24" ];
-      listenPort = 51821;
-      privateKeyFile = config.age.secrets.wireguard-vps-private.path;
-      mtu = 1380;
+      ips = [ "${tunnel.vps}/${toString tunnel.prefixLength}" ];
+      listenPort = tunnel.port;
+      privateKeyFile = config.wireguardKey.path;
+      mtu = layout.vpn.mtu;
 
       peers = [
         {
           # ronove
           publicKey = "CPD60Ky/T0u5LAOlE3ceTbJGHDNQV1jhJEGZcIlRYAE=";
           allowedIPs = [
-            "10.200.0.2/32"                                # ronove's tunnel IP
-            "172.26.249.0/24"                               # Home network
-            "${layout.machines.modem.interfaces.usb.ip}/32" # Cellular modem, routed via ronove
+            "${tunnel.ronove}/32"
+            layout.network.cidr
+            modem # routed via ronove
           ];
           persistentKeepalive = 25;
         }
@@ -43,8 +40,8 @@ in
 
       # Fix the route to use ronove as gateway
       postSetup = ''
-        ${pkgs.iproute2}/bin/ip route replace 172.26.249.0/24 via 10.200.0.2 dev wg-pi
-        ${pkgs.iproute2}/bin/ip route replace ${layout.machines.modem.interfaces.usb.ip}/32 via 10.200.0.2 dev wg-pi
+        ${pkgs.iproute2}/bin/ip route replace ${layout.network.cidr} via ${tunnel.ronove} dev wg-pi
+        ${pkgs.iproute2}/bin/ip route replace ${modem} via ${tunnel.ronove} dev wg-pi
 
         # Clamp MSS for TCP packets traversing the 1380 MTU tunnel
         ${pkgs.iptables}/bin/iptables -t mangle -A FORWARD -o wg-pi -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
@@ -52,8 +49,8 @@ in
       '';
 
       postShutdown = ''
-        ${pkgs.iproute2}/bin/ip route del 172.26.249.0/24 via 10.200.0.2 dev wg-pi || true
-        ${pkgs.iproute2}/bin/ip route del ${layout.machines.modem.interfaces.usb.ip}/32 via 10.200.0.2 dev wg-pi || true
+        ${pkgs.iproute2}/bin/ip route del ${layout.network.cidr} via ${tunnel.ronove} dev wg-pi || true
+        ${pkgs.iproute2}/bin/ip route del ${modem} via ${tunnel.ronove} dev wg-pi || true
 
         # Remove MSS clamping rules
         ${pkgs.iptables}/bin/iptables -t mangle -D FORWARD -o wg-pi -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu || true
@@ -63,10 +60,10 @@ in
 
     # VPN for clients (laptops, phones, etc.)
     wg-clients = {
-      ips = [ "10.100.0.1/24" ];
-      listenPort = 51820;
-      privateKeyFile = config.age.secrets.wireguard-vps-private.path;
-      mtu = 1380;
+      ips = [ "${layout.vpn.gateway}/${toString layout.vpn.prefixLength}" ];
+      listenPort = layout.vpn.port;
+      privateKeyFile = config.wireguardKey.path;
+      mtu = layout.vpn.mtu;
 
       # Auto-derived from layout.nix - see vpnPeers/clientPeers above.
       peers = clientPeers;
@@ -74,13 +71,13 @@ in
       # Route client traffic to home network through the ronove tunnel
       # (|| true makes it non-fatal if ronove isn't connected yet)
       postSetup = ''
-        ${pkgs.iproute2}/bin/ip route replace 172.26.249.0/24 via 10.200.0.2 dev wg-pi || true
-        ${pkgs.iproute2}/bin/ip route replace ${layout.machines.modem.interfaces.usb.ip}/32 via 10.200.0.2 dev wg-pi || true
+        ${pkgs.iproute2}/bin/ip route replace ${layout.network.cidr} via ${tunnel.ronove} dev wg-pi || true
+        ${pkgs.iproute2}/bin/ip route replace ${modem} via ${tunnel.ronove} dev wg-pi || true
       '';
 
       postShutdown = ''
-        ${pkgs.iproute2}/bin/ip route del 172.26.249.0/24 via 10.200.0.2 dev wg-pi || true
-        ${pkgs.iproute2}/bin/ip route del ${layout.machines.modem.interfaces.usb.ip}/32 via 10.200.0.2 dev wg-pi || true
+        ${pkgs.iproute2}/bin/ip route del ${layout.network.cidr} via ${tunnel.ronove} dev wg-pi || true
+        ${pkgs.iproute2}/bin/ip route del ${modem} via ${tunnel.ronove} dev wg-pi || true
       '';
     };
   };

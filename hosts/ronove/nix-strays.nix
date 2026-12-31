@@ -1,8 +1,8 @@
-{ nix-strays, ... }:
+{ config, nix-strays, layout, ... }:
 
 # Collects the counts every host's nix-strays agent sends (core-common) and
 # shows which ad-hoc packages are worth adding, and where. Served as
-# http://nix-strays.ronove by web-proxy.nix. It only records choices: adding
+# http://nix-strays.ronove by ./web. It only records choices: adding
 # the packages is a normal commit to this repo.
 
 {
@@ -22,5 +22,18 @@
       { name = "modules/core-server"; hosts = [ "ronove" "vps" "foreign-agent" ]; }
       { name = "modules/core-common"; hosts = [ "mingapred" "mingamini" "ronove" "vps" "foreign-agent" ]; }
     ];
+  };
+
+  # No login. Every host reports here, vps from its end of the tunnel.
+  webSites.nix-strays = {
+    title = "Nix strays";
+    about = "Packages used but not configured";
+    position = 30;
+    proxyTo = config.services.nix-strays-collector.listen;
+    alsoAllow.vps = layout.vpn.tunnel.vps;
+    # Each push is a host's whole history.
+    proxyConfig = ''
+      client_max_body_size 20m;
+    '';
   };
 }

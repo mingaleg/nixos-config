@@ -1,8 +1,5 @@
-{ config, pkgs, ... }:
+{ config, pkgs, layout, ... }:
 
-let
-  layout = import ../home-network/layout.nix;
-in
 {
   home.username = "mingaleg";
   home.homeDirectory = "/home/mingaleg";
@@ -80,7 +77,7 @@ in
         AddressFamily = "inet";
       };
       "home-gw" = {
-        HostName = "home-gw.mingalev.net";
+        HostName = layout.vpn.server.host;
         IdentityFile = "~/.ssh/mingaleg-masterkey";
         IdentitiesOnly = true;
       };

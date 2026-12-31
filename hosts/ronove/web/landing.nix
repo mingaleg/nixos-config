@@ -1,24 +1,14 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, layout, ... }:
 
-# http://ronove: links to everything ronove serves. Names nobody claims (a typo
-# in <service>.ronove) are redirected here.
+# http://ronove: links to everything ronove serves (webSites, ./default.nix).
+# Names nobody claims (a typo in <service>.ronove) are redirected here.
 
 let
-  layout = import ../../home-network/layout.nix;
   ip = layout.machines.ronove.interfaces.eth.ip;
   port = lib.last (lib.splitString ":" config.pihole.webBackend);
 
-  # <name>.ronove, in the order shown.
-  services = [
-    { name = "pi"; title = "Pi-hole"; about = "DNS, DHCP and ad blocking"; }
-    { name = "fleet-deployer"; title = "Fleet deployer"; about = "What each host runs, and deploys"; }
-    { name = "nix-strays"; title = "Nix strays"; about = "Packages used but not configured"; }
-    { name = "docs"; title = "Documents"; about = "Scanned papers and their labels"; }
-    { name = "modem"; title = "SMS"; about = "Text messages on the modem's number"; }
-    { name = "tg-replay"; title = "Telegram replay"; about = "Reposts from an old Telegram channel"; }
-    { name = "dlight"; title = "dLight"; about = "The office lamp"; }
-    { name = "pegasus"; title = "Pegasus files"; about = "Public files on the big disk"; }
-  ];
+  sites = lib.sort (a: b: a.position < b.position)
+    (lib.mapAttrsToList (name: s: s // { inherit name; }) config.webSites);
 
   item = s: ''
     <li><a href="http://${s.name}.ronove/">
@@ -56,16 +46,13 @@ let
       <main>
         <h1>ronove</h1>
         <ul>
-    ${lib.concatMapStringsSep "\n" item services}
+    ${lib.concatMapStringsSep "\n" item sites}
         </ul>
         <p>If DNS is down, Pi-hole is also at <a href="http://${ip}:${port}/">${ip}:${port}</a>.</p>
       </main>
     </body>
     </html>
   '';
-
-  listed = map (s: "${s.name}.ronove") services;
-  served = lib.filter (lib.hasSuffix ".ronove") (lib.attrNames config.services.nginx.virtualHosts);
 in
 {
   services.nginx.virtualHosts."landing" = {
@@ -93,14 +80,4 @@ in
     serverName = "_";
     locations."/".return = "302 http://ronove/";
   };
-
-  assertions = [
-    {
-      assertion = lib.sort lib.lessThan listed == lib.sort lib.lessThan served;
-      message =
-        "hosts/ronove/landing.nix must list exactly the *.ronove sites nginx serves."
-        + " Not listed: ${toString (lib.subtractLists listed served)}."
-        + " Listed but not served: ${toString (lib.subtractLists served listed)}.";
-    }
-  ];
 }

@@ -1,4 +1,4 @@
-{ config, pkgs, lib, modulesPath, ... }:
+{ config, pkgs, lib, modulesPath, layout, ... }:
 
 {
   imports = [
@@ -33,7 +33,7 @@
   networking.firewall = {
     enable = true;
     allowedTCPPorts = [ 22 ];
-    allowedUDPPorts = [ 51820 51821 ];
+    allowedUDPPorts = [ layout.vpn.port layout.vpn.tunnel.port ];
 
     # Allow forwarding between WireGuard interfaces and to internet
     extraCommands = ''
@@ -43,7 +43,7 @@
 
       # NAT for wg-clients to internet (routes all traffic)
       iptables -A FORWARD -i wg-clients -j ACCEPT
-      iptables -t nat -A POSTROUTING -s 10.100.0.0/24 -o eth0 -j MASQUERADE
+      iptables -t nat -A POSTROUTING -s ${layout.vpn.cidr} -o eth0 -j MASQUERADE
     '';
   };
 

@@ -1,8 +1,5 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, layout, ... }:
 
-let
-  layout = import ../../home-network/layout.nix;
-in
 {
   imports =
     [

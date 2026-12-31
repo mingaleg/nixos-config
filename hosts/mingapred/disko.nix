@@ -5,7 +5,11 @@
 # its own reserved, system and recovery partitions there. It reuses the ESP
 # below, which is 4 GB because NixOS keeps its kernels and initrds on it, with
 # room for initrds that carry the nvidia modules.
+{ disko, ... }:
+
 {
+  imports = [ disko.nixosModules.disko ];
+
   disko.devices.disk.main = {
     type = "disk";
     device = "/dev/disk/by-id/nvme-WDC_PC_SN730_SDBQNTY-1T00-1014_202465486814";

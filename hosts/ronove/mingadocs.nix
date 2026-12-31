@@ -1,12 +1,11 @@
-{ config, lib, pkgs, mingadocs, ... }:
+{ config, lib, pkgs, mingadocs, layout, ... }:
 
 # mingadocs (github:mingaleg/mingadocs): scans paper documents on the office
 # printer's scanner, files them as PDFs, and prints their ARN labels. Served as
-# http://docs.ronove by web-proxy.nix; the app itself has no login, so nginx
+# http://docs.ronove by ./web; the app itself has no login, so nginx
 # only lets the LAN and VPN in.
 
 let
-  layout = import ../../home-network/layout.nix;
   printer = layout.machines.officeprinter.interfaces.wlan.ip;
   scannerUrl = "https://officeprinter.${layout.domain}:443";
 
@@ -67,4 +66,19 @@ in
   # has stored is escl:${scannerUrl}.
   hardware.sane.enable = true;
   systemd.services.mingadocs.environment.SANE_CONFIG_DIR = "${saneConfig}";
+
+  # No login of its own, and it serves personal documents.
+  webSites.docs = {
+    title = "Documents";
+    about = "Scanned papers and their labels";
+    position = 40;
+    proxyTo = config.services.mingadocs.listen;
+    # A scan request can wait on the scanner for a while.
+    proxyConfig = ''
+      proxy_read_timeout 300s;
+    '';
+    # With DEBUG off the app serves neither of these itself.
+    locations."/static/".alias = "${config.services.mingadocs.staticDir}/";
+    locations."/media/".alias = "${config.services.mingadocs.mediaDir}/";
+  };
 }

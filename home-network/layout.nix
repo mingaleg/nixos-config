@@ -9,12 +9,35 @@ let
   network = {
     prefix = networkPrefix;
     prefixLength = 24;
+    cidr = "${networkPrefix}.0/24";
     netmask = "255.255.255.0";
     defaultGateway = ip 254;
     dhcp = {
       start = ip 180;
       end = ip 249;
       leaseTime = "7h";
+    };
+  };
+
+  # WireGuard through vps. Clients have a `vpn` block below and connect to
+  # `endpoint`; ronove links the home network to them over `tunnel`.
+  vpn = {
+    prefix = vpnNetworkPrefix;
+    prefixLength = 24;
+    cidr = "${vpnNetworkPrefix}.0/24";
+    gateway = vpnIp 1; # vps
+    server = {
+      host = "home-gw.mingalev.net";
+      publicKey = "TnZpPk/diUblm/aQG/dm9yqFPCnfjQrZ/g5xwoAcChU=";
+    };
+    port = 51820;
+    mtu = 1380;
+    tunnel = {
+      cidr = "10.200.0.0/24";
+      prefixLength = 24;
+      vps = "10.200.0.1";
+      ronove = "10.200.0.2";
+      port = 51821;
     };
   };
 
@@ -106,7 +129,7 @@ let
     };
 
     # Google dLight desk lamp (ESP32, 2.4 GHz only), controlled locally from
-    # ronove with `dlight` - see hosts/ronove/dlight.nix.
+    # ronove with `dlight` - see hosts/ronove/dlight.
     dlight = {
       interfaces.wlan = {
         ip = ip 40;
@@ -166,5 +189,5 @@ let
   };
 
 in {
-  inherit domain network machines;
+  inherit domain network vpn machines;
 }

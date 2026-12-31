@@ -1,35 +1,28 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, layout, ... }:
 
-let
-  layout = import ../../home-network/layout.nix;
-in
 {
-  imports = [ ../../modules/polkit-service-control.nix ];
+  imports = [
+    ../../modules/polkit-service-control.nix
+    ../../modules/wireguard-key.nix
+  ];
 
   polkitServiceControl.services = [ "wg-quick-wg-home.service" ];
   age.identityPaths = [ "/root/.ssh/agenix-hosts" ];
 
-  age.secrets.wireguard-mingamini = {
-    file = ../../secrets/wireguard-mingamini.age;
-    owner = "root";
-    group = "systemd-network";
-    mode = "0440";
-  };
+  wireguardKey.secret = "wireguard-mingamini";
 
   networking.wg-quick.interfaces = {
     wg-home = {
-      address = [ "10.100.0.80/24" ];
-      privateKeyFile = config.age.secrets.wireguard-mingamini.path;
-      dns = [ "172.26.249.253" ];
-      mtu = 1380;
+      address = [ "${layout.machines.mingamini.vpn.ip}/${toString layout.vpn.prefixLength}" ];
+      privateKeyFile = config.wireguardKey.path;
+      dns = [ layout.machines.ronove.interfaces.eth.ip ];
+      mtu = layout.vpn.mtu;
 
       peers = [
         {
-          # VPS
-          publicKey = "TnZpPk/diUblm/aQG/dm9yqFPCnfjQrZ/g5xwoAcChU=";
-          # allowedIPs = [ "10.100.0.0/24" "172.26.249.0/24" ];
+          inherit (layout.vpn.server) publicKey;
           allowedIPs = [ "0.0.0.0/0" ];
-          endpoint = "home-gw.mingalev.net:51820";
+          endpoint = "${layout.vpn.server.host}:${toString layout.vpn.port}";
           persistentKeepalive = 25;
         }
       ];

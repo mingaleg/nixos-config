@@ -1,8 +1,6 @@
-{ config, options, pkgs, lib, ... }:
+{ config, options, pkgs, lib, layout, ... }:
 
 let
-  layout = import ../home-network/layout.nix;
-
   # Machines without a LAN `interfaces` block (e.g. VPN-only roamers) don't
   # get DHCP leases (DHCP doesn't apply to them - see dhcpHosts below).
   lanMachines = lib.filterAttrs (_: m: m ? interfaces) layout.machines;
@@ -204,8 +202,8 @@ in
               modem = layout.machines.modem.interfaces.usb.ip;
             in classlessStaticRoutes [
               { destination = "0.0.0.0/0"; gateway = layout.network.defaultGateway; }
-              { destination = "10.200.0.0/24"; gateway = ronove; }
-              { destination = "10.100.0.0/24"; gateway = ronove; }
+              { destination = layout.vpn.tunnel.cidr; gateway = ronove; }
+              { destination = layout.vpn.cidr; gateway = ronove; }
               { destination = "${modem}/32"; gateway = ronove; }
             ])
           ] ++ wildcardLines;

@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, layout, ... }:
 
 {
   # Samba server configuration
@@ -12,7 +12,7 @@
         "server string" = "Ronove Storage";
         "netbios name" = "ronove";
         security = "user";
-        "hosts allow" = "192.168.0.0/16 172.26.0.0/16 10.100.0.0/24 10.200.0.0/24";
+        "hosts allow" = "192.168.0.0/16 172.26.0.0/16 ${layout.vpn.cidr} ${layout.vpn.tunnel.cidr}";
         "hosts deny" = "0.0.0.0/0";
         "guest account" = "nobody";
         "map to guest" = "bad user";

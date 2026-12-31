@@ -1,8 +1,6 @@
-{ lib, ... }:
+{ lib, layout, ... }:
 
 let
-  layout = import ../home-network/layout.nix;
-
   # Each label resolves in three forms. The root-anchored "fqdn." is not
   # redundant: glibc's `files` backend compares names literally and does not
   # strip a trailing dot, while ssh's CanonicalizeHostname builds its candidate

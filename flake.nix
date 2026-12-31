@@ -76,119 +76,29 @@
     ];
   };
 
-  outputs = { self, nixpkgs, home-manager, nixos-raspberrypi, agenix, disko, ... }@inputs:
+  outputs = { self, agenix, ... }@inputs:
     let
-      home-manager-modules = [
-        home-manager.nixosModules.home-manager
-        {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.backupFileExtension = "backup";
-          home-manager.users.mingaleg = import ./home/desktop.nix;
-          home-manager.extraSpecialArgs = inputs;
-        }
-      ];
+      inherit (import ./lib inputs) mkHost mkPi;
     in
     {
       nixosConfigurations = {
         # Acer Predator laptop, dual-booted with Windows 11
-        "mingapred" = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = inputs;
-          modules = [
-            agenix.nixosModules.default
-            disko.nixosModules.disko
-            ./hosts/mingapred
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-              home-manager.users.mingaleg = import ./hosts/mingapred/home.nix;
-              home-manager.extraSpecialArgs = inputs;
-            }
-          ];
-        };
+        mingapred = mkHost ./hosts/mingapred;
 
-        "mingamini" = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = inputs;
-          modules = [
-            agenix.nixosModules.default
-            ./hosts/mingamini
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-              home-manager.users.mingaleg = import ./hosts/mingamini/home.nix;
-              home-manager.extraSpecialArgs = inputs;
-            }
-          ];
-        };
-
-        # Raspberry Pi 5 (ex-pi) at Igor and Tanya's house. Includes the
-        # sd-image module so images.foreign-agent builds the exact system the
-        # recovery stick flashes.
-        "foreign-agent" = nixos-raspberrypi.lib.nixosSystem {
-          specialArgs = inputs;
-          modules = [
-            {
-              imports = with nixos-raspberrypi.nixosModules; [
-                raspberry-pi-5.base
-                raspberry-pi-5.page-size-16k
-                raspberry-pi-5.display-vc4
-                sd-image
-              ];
-            }
-            agenix.nixosModules.default
-            ./hosts/foreign-agent
-          ];
-        };
-
-        # Break-glass USB stick: boots, reflashes foreign-agent's SD card, powers off
-        "foreign-agent-recovery" = nixos-raspberrypi.lib.nixosSystem {
-          specialArgs = inputs;
-          modules = [
-            {
-              imports = with nixos-raspberrypi.nixosModules; [
-                raspberry-pi-5.base
-                raspberry-pi-5.page-size-16k
-                raspberry-pi-5.display-vc4
-                sd-image
-              ];
-            }
-            ./hosts/foreign-agent/recovery-stick
-          ];
-        };
+        mingamini = mkHost ./hosts/mingamini;
 
         # GCP VPS - WireGuard relay
-        "vps" = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = inputs;
-          modules = [
-            agenix.nixosModules.default
-            ./hosts/vps
-          ];
-        };
+        vps = mkHost ./hosts/vps;
 
         # Home server - replacing pi's non-network services
-        "ronove" = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = inputs;
-          modules = [
-            agenix.nixosModules.default
-            ./hosts/ronove
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-              home-manager.users.mingaleg = import ./hosts/ronove/home.nix;
-              home-manager.extraSpecialArgs = inputs;
-            }
-          ];
-        };
+        ronove = mkHost ./hosts/ronove;
+
+        # Raspberry Pi 5 (ex-pi) at Igor and Tanya's house.
+        # images.foreign-agent is the exact system the recovery stick flashes.
+        foreign-agent = mkPi [ agenix.nixosModules.default ./hosts/foreign-agent ];
+
+        # Break-glass USB stick: boots, reflashes foreign-agent's SD card, powers off
+        foreign-agent-recovery = mkPi [ ./hosts/foreign-agent/recovery-stick ];
       };
 
       # SD image outputs (aarch64 - need an aarch64 builder)

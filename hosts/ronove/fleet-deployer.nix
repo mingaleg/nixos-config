@@ -1,13 +1,10 @@
-{ config, lib, fleet-deployer, ... }:
+{ config, lib, fleet-deployer, layout, ... }:
 
 # ronove as the fleet's build & release hub: tracks main of this repo, shows
 # every host's state on a dashboard (http://fleet-deployer.ronove via nginx in
-# web-proxy.nix, or directly at http://ronove.home.mingalev.net:8090) and
+# ./web, or directly at http://ronove.home.mingalev.net:8090) and
 # deploys on request (button or API). It never deploys on its own.
 
-let
-  layout = import ../../home-network/layout.nix;
-in
 {
   imports = [ fleet-deployer.nixosModules.default ];
 
@@ -34,13 +31,13 @@ in
     # Anyone at home or on the VPN may deploy from the dashboard; the token is
     # for API use from anywhere else.
     trustedNetworks = [
-      "${layout.network.prefix}.0/${toString layout.network.prefixLength}"
-      "10.100.0.0/24" # WireGuard VPN clients (via vps)
+      layout.network.cidr
+      layout.vpn.cidr # WireGuard VPN clients (via vps)
       "127.0.0.0/8"
     ];
     hosts = {
       ronove.target = "localhost";
-      vps.target = "home-gw.mingalev.net";
+      vps.target = layout.vpn.server.host;
       foreign-agent.target = "foreign-agent.${layout.domain}";
       # Deployed as root: its key there only accepts ronove's addresses.
       mingamini = {
@@ -66,7 +63,7 @@ in
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKbDbFGD26zzHCHB6lc6KcnMFRl+VSyEPP+zgTxmhDQs";
     };
     vps = {
-      hostNames = [ "home-gw.mingalev.net" ];
+      hostNames = [ layout.vpn.server.host ];
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMLXM8PYt0Dph5//GoNckxsjojZ62IgnmWGQ9kTgGngQ";
     };
     foreign-agent = {
@@ -81,5 +78,14 @@ in
       hostNames = [ "mingapred.${layout.domain}" ];
       publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILjE7GpBZUw3DflPiKZSP0ifWt43KIVQ+h/dcqkCerFJ";
     };
+  };
+
+  webSites.fleet-deployer = {
+    title = "Fleet deployer";
+    about = "What each host runs, and deploys";
+    position = 20;
+    # It also listens on the LAN itself (listen.address).
+    proxyTo = "127.0.0.1:${toString config.services.fleet-deployer.listen.port}";
+    lanAndVpnOnly = false; # decides by itself who may deploy (trustedNetworks)
   };
 }
