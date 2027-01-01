@@ -18,7 +18,7 @@ rebuild the files match the backup taken before the swap, and the filesystem is 
   3. With the enclosure on, swap the drive. The rebuild starts by itself: main light orange, new drive
      blinking orange, old drive blinking blue. The first one took under 9 hours.
   4. When all lights are solid blue, compare the files with the backup, mount, and read the whole disk.
-- [ ] Read the whole disk after the second swap (started 2027-01-01). The mirror takes reads from the two
+- [x] Read the whole disk after the second swap: no errors (2027-01-01). The mirror takes reads from the two
       drives in alternating 32 MiB blocks, so errors in only odd or only even blocks point at one
       drive, and one pass reads half of each.
 - [ ] Never put an old drive back in next to a new one: a rebuild could go the wrong way.
