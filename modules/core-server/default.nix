@@ -4,9 +4,10 @@
   imports = [
     ../core-common
     ../agenix-identity.nix
+    ../headless.nix
   ];
 
-  # ronove's fleet-deployer deploys as mingaleg (passwordless sudo, below).
+  # ronove's fleet-deployer deploys as mingaleg (passwordless sudo, ../headless.nix).
   users.users.mingaleg.openssh.authorizedKeys.keys = [
     (builtins.readFile ../../ssh-keys/fleet-deployer.pub)
   ];
@@ -15,15 +16,6 @@
     dmidecode
     pciutils
   ];
-
-  # Headless server: key-only SSH, no root login
-  services.openssh.settings = {
-    PermitRootLogin = "no";
-    PasswordAuthentication = false;
-  };
-
-  # Allow remote deploys (nixos-rebuild --target-host) without a sudo password
-  security.sudo.wheelNeedsPassword = false;
 
   nix.gc = {
     automatic = true;

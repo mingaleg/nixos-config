@@ -1,9 +1,9 @@
 { config, fleet-deployer, layout, ... }:
 
 # ronove as the fleet's build & release hub: tracks main of this repo, shows
-# every host's state on a dashboard (http://fleet-deployer.ronove via nginx in
-# ./web, or directly at http://ronove.home.mingalev.net:8090) and
-# deploys on request (button or API). It never deploys on its own.
+# every host's state on a dashboard (http://fleet-deployer.ronove, or directly at
+# http://ronove.home.mingalev.net:8090) and deploys on request (button or API).
+# It never deploys on its own.
 
 {
   imports = [ fleet-deployer.nixosModules.default ];
@@ -54,7 +54,7 @@
   };
 
   # LAN; wg0 (VPN clients) is already a trusted interface.
-  networking.firewall.interfaces.enp2s0.allowedTCPPorts = [ config.services.fleet-deployer.listen.port ];
+  networking.firewall.interfaces.${config.lanInterface}.allowedTCPPorts = [ config.services.fleet-deployer.listen.port ];
 
   # The deployer checks host keys strictly against these.
   programs.ssh.knownHosts = {

@@ -7,7 +7,6 @@ let
   vpnIp = suffix: "${vpnNetworkPrefix}.${toString suffix}";
 
   network = {
-    prefix = networkPrefix;
     prefixLength = 24;
     cidr = "${networkPrefix}.0/24";
     netmask = "255.255.255.0";
@@ -19,10 +18,10 @@ let
     };
   };
 
-  # WireGuard through vps. Clients have a `vpn` block below and connect to
-  # `endpoint`; ronove links the home network to them over `tunnel`.
+  # WireGuard through vps. Clients are the machines below with a `vpn` block;
+  # they connect to `server` on `port`. ronove links the home network to them
+  # over `tunnel`, a second interface on the same server.
   vpn = {
-    prefix = vpnNetworkPrefix;
     prefixLength = 24;
     cidr = "${vpnNetworkPrefix}.0/24";
     gateway = vpnIp 1; # vps

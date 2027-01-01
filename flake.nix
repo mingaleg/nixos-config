@@ -85,12 +85,13 @@
         # Acer Predator laptop, dual-booted with Windows 11
         mingapred = mkHost ./hosts/mingapred;
 
+        # Small laptop with a rotated screen
         mingamini = mkHost ./hosts/mingamini;
 
-        # GCP VPS - WireGuard relay
+        # Google Cloud VM: WireGuard relay and Mumble server
         vps = mkHost ./hosts/vps;
 
-        # Home server - replacing pi's non-network services
+        # Home server: DNS and DHCP, files, web apps, and deploys to the others
         ronove = mkHost ./hosts/ronove;
 
         # Raspberry Pi 5 (ex-pi) at Igor and Tanya's house.

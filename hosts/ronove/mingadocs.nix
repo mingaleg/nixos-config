@@ -2,8 +2,7 @@
 
 # mingadocs (github:mingaleg/mingadocs): scans paper documents on the office
 # printer's scanner, files them as PDFs, and prints their ARN labels. Served as
-# http://docs.ronove by ./web; the app itself has no login, so nginx
-# only lets the LAN and VPN in.
+# http://docs.ronove.
 
 let
   printer = layout.machines.officeprinter.interfaces.wlan.ip;

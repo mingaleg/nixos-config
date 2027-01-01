@@ -2,8 +2,8 @@
 
 # Collects the counts every host's nix-strays agent sends (core-common) and
 # shows which ad-hoc packages are worth adding, and where. Served as
-# http://nix-strays.ronove by ./web. It only records choices: adding
-# the packages is a normal commit to this repo.
+# http://nix-strays.ronove. It only records choices: adding the packages is a
+# normal commit to this repo.
 
 {
   imports = [ nix-strays.nixosModules.collector ];

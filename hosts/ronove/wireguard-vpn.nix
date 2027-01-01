@@ -2,6 +2,7 @@
 
 let
   inherit (layout.vpn) tunnel;
+  lan = config.lanInterface;
 in
 {
   imports = [ ../../modules/wireguard-key.nix ];
@@ -27,19 +28,18 @@ in
         }
       ];
 
-      # NAT for VPN clients accessing the home network.
-      # (Modem NAT/forwarding for VPN + LAN clients lives in
-      # hosts/ronove/modem.)
+      # NAT for VPN clients accessing the home network. For the modem, see
+      # ./modem.
       postSetup = ''
-        ${pkgs.iptables}/bin/iptables -t nat -A POSTROUTING -s ${layout.vpn.cidr} -o enp2s0 -j MASQUERADE
-        ${pkgs.iptables}/bin/iptables -A FORWARD -i wg0 -o enp2s0 -j ACCEPT
-        ${pkgs.iptables}/bin/iptables -A FORWARD -i enp2s0 -o wg0 -m state --state RELATED,ESTABLISHED -j ACCEPT
+        ${pkgs.iptables}/bin/iptables -t nat -A POSTROUTING -s ${layout.vpn.cidr} -o ${lan} -j MASQUERADE
+        ${pkgs.iptables}/bin/iptables -A FORWARD -i wg0 -o ${lan} -j ACCEPT
+        ${pkgs.iptables}/bin/iptables -A FORWARD -i ${lan} -o wg0 -m state --state RELATED,ESTABLISHED -j ACCEPT
       '';
 
       postShutdown = ''
-        ${pkgs.iptables}/bin/iptables -t nat -D POSTROUTING -s ${layout.vpn.cidr} -o enp2s0 -j MASQUERADE || true
-        ${pkgs.iptables}/bin/iptables -D FORWARD -i wg0 -o enp2s0 -j ACCEPT || true
-        ${pkgs.iptables}/bin/iptables -D FORWARD -i enp2s0 -o wg0 -m state --state RELATED,ESTABLISHED -j ACCEPT || true
+        ${pkgs.iptables}/bin/iptables -t nat -D POSTROUTING -s ${layout.vpn.cidr} -o ${lan} -j MASQUERADE || true
+        ${pkgs.iptables}/bin/iptables -D FORWARD -i wg0 -o ${lan} -j ACCEPT || true
+        ${pkgs.iptables}/bin/iptables -D FORWARD -i ${lan} -o wg0 -m state --state RELATED,ESTABLISHED -j ACCEPT || true
       '';
     };
   };

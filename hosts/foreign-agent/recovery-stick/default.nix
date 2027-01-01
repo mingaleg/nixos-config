@@ -33,7 +33,9 @@ in
 {
   imports = [
     ../../../modules/core-common
+    # For debugging a failed reflash: console login, or SSH over ethernet DHCP.
     ../../../modules/mingaleg-password.nix
+    ../../../modules/headless.nix
     ../../../modules/rpi-slim.nix
   ];
 
@@ -57,13 +59,6 @@ in
   };
 
   boot.initrd.availableKernelModules = [ "usb_storage" "uas" ];
-
-  # For debugging a failed reflash: console login, or SSH over ethernet DHCP.
-  services.openssh.settings = {
-    PermitRootLogin = "no";
-    PasswordAuthentication = false;
-  };
-  security.sudo.wheelNeedsPassword = false;
 
   systemd.services.foreign-agent-reflash = {
     description = "Reflash foreign-agent's SD card and power off";

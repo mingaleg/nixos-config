@@ -1,7 +1,7 @@
 { pkgs, layout, ... }:
 
 {
-  # NTP server for the local network, moved over from pi.
+  # NTP server for the local network.
   #
   # ronove's CMOS battery is dead: after a power cut the RTC comes back at
   # 2019-05-20, and until chrony steps the clock everything that starts early

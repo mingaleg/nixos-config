@@ -1,9 +1,12 @@
 { pkgs, ... }:
 
 {
-  imports = [ ../../home/desktop.nix ../../home/rclone/cfoods-gdrive.nix ];
+  imports = [
+    ../../home/desktop.nix
+    ../../home/rclone/cfoods-gdrive.nix
+  ];
 
-  # X here runs the intel driver, which does tear-free itself (see default.nix).
+  # X here runs the intel driver, which does tear-free itself (see graphics.nix).
   picomBackend = "xrender";
 
   # mingamini-specific: Override Chrome with custom scaling for smaller UI

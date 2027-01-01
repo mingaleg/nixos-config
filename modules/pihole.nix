@@ -1,4 +1,4 @@
-{ config, options, pkgs, lib, layout, ... }:
+{ config, pkgs, lib, layout, ... }:
 
 let
   # Machines without a LAN `interfaces` block (e.g. VPN-only roamers) don't
@@ -295,17 +295,10 @@ in
       }
     ];
 
-    # Disable systemd-resolved DNS stub listener to avoid port 53 conflict.
-    # This module is shared across hosts on different nixpkgs channels:
-    # services.resolved.settings only exists from ~26.05 onward (extraConfig
-    # is removed there); older channels (e.g. pi on 25.11) only have
-    # extraConfig. Pick whichever the current channel actually supports.
+    # Free port 53 from systemd-resolved's stub listener.
     services.resolved = {
       enable = true;
-    } // (
-      if options.services.resolved ? settings
-      then { settings.Resolve.DNSStubListener = false; }
-      else { extraConfig = "DNSStubListener=no\n"; }
-    );
+      settings.Resolve.DNSStubListener = false;
+    };
   };
 }

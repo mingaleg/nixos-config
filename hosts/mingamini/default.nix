@@ -19,16 +19,6 @@
   # Switch layout with Caps Lock here, instead of the default Alt+Alt
   services.xserver.xkb.options = "grp:caps_toggle";
 
-  # Increase rttime limit for Mumble and other realtime audio apps
-  # Default is 200000 (200ms), which is too low for VoIP applications
-  # See: https://github.com/mumble-voip/mumble/issues/6780
-  systemd.services.rtkit-daemon.serviceConfig.ExecStart = let
-    realtimeLimitUS = 5000000;  # 5 seconds
-  in [
-    ""  # Clear the default ExecStart
-    "${pkgs.rtkit}/libexec/rtkit-daemon --rttime-usec-max=${builtins.toString realtimeLimitUS}"
-  ];
-
   networking.firewall.enable = false;
 
   # Allow user-space FUSE mounts (needed for rclone)

@@ -18,7 +18,7 @@ let
     proxy_set_header X-Forwarded-Proto $scheme;
   '';
 
-  lanAndVpnOnly = ''
+  lanAndVpnRules = ''
     allow ${layout.network.cidr};
     allow ${layout.vpn.cidr}; # WireGuard VPN clients (via vps)
     allow 127.0.0.1;
@@ -47,7 +47,7 @@ let
       lanAndVpnOnly = lib.mkOption {
         type = lib.types.bool;
         default = true;
-        description = "Refuse everyone else. Turn off only for what is safe to show.";
+        description = "Refuse everyone else.";
       };
       alsoAllow = lib.mkOption {
         type = lib.types.attrsOf lib.types.str;
@@ -78,7 +78,7 @@ let
     serverAliases = [ "${name}.ronove.${layout.domain}" ] ++ s.aliases;
     extraConfig = lib.optionalString s.lanAndVpnOnly (
       lib.concatStrings (lib.mapAttrsToList (who: address: "allow ${address}; # ${who}\n") s.alsoAllow)
-      + lanAndVpnOnly
+      + lanAndVpnRules
     );
     locations = s.locations // lib.optionalAttrs (s.proxyTo != null) {
       "/" = {
