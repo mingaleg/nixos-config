@@ -1,27 +1,26 @@
 TODO
 ===
 
-Pegasus: replace the second old drive
+Pegasus: finish replacing the drives
 ---
 
 On 2026-12-27 one of the two mirrored drives (3 TB) in the Promise Pegasus2 R2+ failed: reads broke at
 one spot, then everything failed until a power cycle. The enclosure showed only solid blue lights.
 
-**Status, 2026-12-30:** the mirror is whole again and Pegasus is in service. The new drive (Seagate
-IronWolf Pro 4 TB) is in the top slot; the enclosure accepted it, though Promise doesn't list it. The
-files match the backup taken before the swap, and the filesystem is clean. A read of the whole disk
-found no errors. The bottom drive is still an old Toshiba DT01ACA300, probably as old as the one that failed.
+**Status, 2027-01-01:** both old drives are replaced, and Pegasus is in service. The new ones are Seagate
+IronWolf Pro 4 TB; the enclosure accepted them, though Promise doesn't list them. After the second
+rebuild the files match the backup taken before the swap, and the filesystem is clean.
 
-- [x] Replace the failed drive.
-- [x] Read the whole disk. The mirror takes reads from the two drives in alternating 32 MiB blocks, so
-      errors in only odd or only even blocks point at one drive, and one pass reads half of each.
-- [ ] Buy a second drive of the same model, and check its warranty by serial number.
-- [ ] Replace the bottom drive the way that worked for the top one:
+- [x] Replace the failed drive (top slot).
+- [x] Replace the other old drive (bottom slot), the same way:
   1. Refresh the backup and verify it.
   2. Stop Samba and mingadocs, and unmount Pegasus.
   3. With the enclosure on, swap the drive. The rebuild starts by itself: main light orange, new drive
-     blinking orange, old drive blinking blue. It took under 9 hours.
+     blinking orange, old drive blinking blue. The first one took under 9 hours.
   4. When all lights are solid blue, compare the files with the backup, mount, and read the whole disk.
+- [ ] Read the whole disk after the second swap (started 2027-01-01). The mirror takes reads from the two
+      drives in alternating 32 MiB blocks, so errors in only odd or only even blocks point at one
+      drive, and one pass reads half of each.
 - [ ] Never put an old drive back in next to a new one: a rebuild could go the wrong way.
 - [ ] Wipe or destroy the old drives, and delete the temporary backups.
 
