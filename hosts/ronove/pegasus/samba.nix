@@ -1,4 +1,4 @@
-{ config, pkgs, layout, ... }:
+{ layout, ... }:
 
 {
   # Samba server configuration

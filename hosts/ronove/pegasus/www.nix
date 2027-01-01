@@ -1,4 +1,4 @@
-{ config, pkgs, lib, layout, ... }:
+{ ... }:
 
 let
   pegasusWww = {

@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-# Writes the foreign-agent break-glass recovery stick (see foreign-agent.md):
+# Writes the foreign-agent break-glass recovery stick (see docs/foreign-agent.md):
 # the foreign-agent-recovery image, plus foreign-agent's SSH host key (its
 # agenix identity) copied to /recovery on the stick - never via the nix store.
 

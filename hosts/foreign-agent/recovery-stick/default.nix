@@ -8,7 +8,7 @@
 # card with the foreign-agent image built into this closure, drops
 # foreign-agent's SSH host key (also its agenix identity) onto the fresh root,
 # and powers off. Igor and Tanya then pull the stick and power the box back on.
-# See foreign-agent.md.
+# See docs/foreign-agent.md.
 #
 # The host key is not in the nix store: scripts/make-foreign-agent-recovery.sh
 # copies it to /recovery on the stick after writing the image.

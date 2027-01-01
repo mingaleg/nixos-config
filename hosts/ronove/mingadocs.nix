@@ -1,4 +1,4 @@
-{ config, lib, pkgs, mingadocs, layout, ... }:
+{ config, pkgs, mingadocs, layout, ... }:
 
 # mingadocs (github:mingaleg/mingadocs): scans paper documents on the office
 # printer's scanner, files them as PDFs, and prints their ARN labels. Served as

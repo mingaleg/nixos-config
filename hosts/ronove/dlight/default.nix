@@ -91,26 +91,12 @@ in
         LISTEN_PORT = toString config.dlight-web.listen.port;
       };
 
-      serviceConfig = {
+      serviceConfig = import ../hardening.nix // {
         ExecStart = dlight-web;
         DynamicUser = true;
         LoadCredential = [ "device-id:${config.age.secrets.dlight-device-id.path}" ];
         Restart = "on-failure";
         RestartSec = 5;
-
-        NoNewPrivileges = true;
-        PrivateTmp = true;
-        PrivateDevices = true;
-        ProtectSystem = "strict";
-        ProtectHome = true;
-        ProtectKernelTunables = true;
-        ProtectKernelModules = true;
-        ProtectControlGroups = true;
-        RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
-        RestrictNamespaces = true;
-        LockPersonality = true;
-        MemoryDenyWriteExecute = true;
-        SystemCallArchitectures = "native";
       };
     };
   };

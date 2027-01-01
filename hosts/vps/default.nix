@@ -1,4 +1,4 @@
-{ config, pkgs, lib, modulesPath, layout, ... }:
+{ pkgs, lib, modulesPath, layout, ... }:
 
 {
   imports = [

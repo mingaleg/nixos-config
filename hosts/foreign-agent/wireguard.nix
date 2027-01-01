@@ -1,4 +1,4 @@
-{ config, pkgs, lib, layout, ... }:
+{ config, pkgs, layout, ... }:
 
 let
   vps = layout.vpn.server;

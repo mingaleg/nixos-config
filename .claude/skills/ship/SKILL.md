@@ -5,7 +5,7 @@ description: Deploy (ship) nixos-config changes to fleet hosts through ronove's 
 
 # Shipping nixos-config through ronove
 
-ronove runs fleet-deployer (see `fleet-deployer.md`, and the code in
+ronove runs fleet-deployer (see `docs/fleet-deployer.md`, and the code in
 `~/projects/fleet-deployer`).
 - It builds **`main` of github.com/mingaleg/nixos-config**, so only pushed commits can be shipped.
 - It compares, per host, the system `main` would build with what the host runs.

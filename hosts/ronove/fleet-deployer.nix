@@ -1,4 +1,4 @@
-{ config, lib, fleet-deployer, layout, ... }:
+{ config, fleet-deployer, layout, ... }:
 
 # ronove as the fleet's build & release hub: tracks main of this repo, shows
 # every host's state on a dashboard (http://fleet-deployer.ronove via nginx in

@@ -26,7 +26,7 @@ in
       MIN_INTERVAL_SECONDS = "3600";
     };
 
-    serviceConfig = {
+    serviceConfig = import ../hardening.nix // {
       Type = "oneshot";
       ExecStart = watchdog;
       DynamicUser = true;
@@ -36,20 +36,6 @@ in
       # "as it should be" lines and systemd's own start/finish lines, which
       # would otherwise be thousands a day at a one-minute interval.
       LogLevelMax = "notice";
-
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      PrivateDevices = true;
-      ProtectSystem = "strict";
-      ProtectHome = true;
-      ProtectKernelTunables = true;
-      ProtectKernelModules = true;
-      ProtectControlGroups = true;
-      RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
-      RestrictNamespaces = true;
-      LockPersonality = true;
-      MemoryDenyWriteExecute = true;
-      SystemCallArchitectures = "native";
     };
   };
 

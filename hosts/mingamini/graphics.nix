@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   # Rotate the display 90° clockwise at the kernel level (framebuffer console + KMS/plymouth)

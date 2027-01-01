@@ -1,8 +1,8 @@
-{ config, pkgs, lib, ... }:
+{ pkgs, lib, ... }:
 
 # Ex-pi Raspberry Pi 5, living at Igor and Tanya's house as a foothold into
 # their network. Reachable only over the VPN (it dials out to vps) - see
-# foreign-agent.md. Filesystems come from nixos-raspberrypi's sd-image module
+# docs/foreign-agent.md. Filesystems come from nixos-raspberrypi's sd-image module
 # (added in flake.nix), so the same config also builds the image that the
 # recovery stick (./recovery-stick, a separate system) flashes back onto the
 # SD card.
