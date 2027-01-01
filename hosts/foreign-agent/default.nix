@@ -11,6 +11,7 @@
   imports = [
     ../../modules/core-server
     ../../modules/hosts-file.nix
+    ../../modules/mingaleg-password.nix
     ../../modules/rpi-slim.nix
     ./network.nix
     ./wireguard.nix
@@ -32,8 +33,6 @@
   services.openssh.hostKeys = [
     { path = "/etc/ssh/ssh_host_ed25519_key"; type = "ed25519"; }
   ];
-
-  users.users.mingaleg.hashedPassword = "$6$MTF1jg6OQAMoJ4t9$hR1aan5eu/g0YDlp7CDVCXlnJmmau4nIExDPOaOACJFhpBPCvRNYMi.RwI5ktJgJZWlt6APujxccrYpqutXAq/";
 
   # Kept to the basics: every byte is also carried by the recovery stick.
   # Anything else is a `nix shell nixpkgs#...` away.

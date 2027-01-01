@@ -1,16 +1,16 @@
-# Edit this configuration file to define what should be installed on
-# your system.  Help is available in the configuration.nix(5) man page
-# and in the NixOS manual (accessible by running `nixos-help`).
-
-{ config, lib, pkgs, callPackage, nix-vscode-extensions, ... }:
+{ lib, ... }:
 
 {
-  imports =
-    [
-      ../core-common
-      ../pegasus-mount.nix
-      ./system-packages.nix
-    ];
+  imports = [
+    ../core-common
+    ../agenix-identity.nix # for the pegasus mount
+    ../mingaleg-password.nix
+    ../pegasus-mount.nix
+    ./fonts.nix
+    ./i3.nix
+    ./sound.nix
+    ./system-packages.nix
+  ];
 
   i18n.defaultLocale = "en_US.UTF-8";
   console = {
@@ -18,84 +18,19 @@
     useXkbConfig = true; # use xkbOptions in tty.
   };
 
-  fonts.packages = with pkgs; [
-    noto-fonts
-    noto-fonts-cjk-sans
-    noto-fonts-cjk-serif
-    noto-fonts-color-emoji
-    liberation_ttf
-    fira-code
-    fira-code-symbols
-    mplus-outline-fonts.githubRelease
-    dina-font
-    proggyfonts
-
-    (nerd-fonts.droid-sans-mono)
-  ];
-
-  services.displayManager.defaultSession = "none+i3";
-
-  services.xserver = {
-    enable = true;
-    xkb.layout = "us,ru";
-    # Switch layout with both Alts together; hosts can override this.
-    xkb.options = lib.mkDefault "grp:alts_toggle";
-
-    desktopManager = {
-      xterm.enable = false;
-      xfce = {
-        enable = true;
-        noDesktop = true;
-        enableXfwm = false;
-      };
-    };
-
-    windowManager.i3 = {
-      enable = true;
-      extraPackages = with pkgs; [
-        dmenu
-        i3status
-        i3lock
-        i3blocks
-      ];
-    };
-  };
-
-  # Enable libinput for input device management
-  services.libinput.enable = true;
-
-  users.users.mingaleg = {
-    extraGroups = [ "nixos" ];
-
-    # Generated with `mkpasswd -m sha-512`
-    hashedPassword = "$6$MTF1jg6OQAMoJ4t9$hR1aan5eu/g0YDlp7CDVCXlnJmmau4nIExDPOaOACJFhpBPCvRNYMi.RwI5ktJgJZWlt6APujxccrYpqutXAq/";
-  };
+  users.users.mingaleg.extraGroups = [ "nixos" ];
 
   users.groups.nixos = {
     gid = 42000;
   };
 
-  environment = {
-    pathsToLink = [ "/libexec" ];
-  };
-
-  # Dunst notification daemon as a user service
-  systemd.user.services.dunst = {
-    description = "Dunst notification daemon";
-    wantedBy = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    serviceConfig = {
-      ExecStart = "${pkgs.dunst}/bin/dunst";
-      Restart = "on-failure";
-    };
-  };
+  environment.pathsToLink = [ "/libexec" ];
 
   # Allow running unpatched binaries (e.g., VS Code Remote server)
   programs.nix-ld.enable = true;
 
-
   # Give `nixos` group write permission in /etc/nixos
-  system.activationScripts.nixos-permissions = pkgs.lib.stringAfter [ "groups" ] ''
+  system.activationScripts.nixos-permissions = lib.stringAfter [ "groups" ] ''
     chown -R root:nixos /etc/nixos
     find /etc/nixos -type d -exec chmod 0775 {} +
     find /etc/nixos -type d -exec chmod g+s  {} +

@@ -33,6 +33,7 @@ in
 {
   imports = [
     ../../../modules/core-common
+    ../../../modules/mingaleg-password.nix
     ../../../modules/rpi-slim.nix
   ];
 
@@ -58,7 +59,6 @@ in
   boot.initrd.availableKernelModules = [ "usb_storage" "uas" ];
 
   # For debugging a failed reflash: console login, or SSH over ethernet DHCP.
-  users.users.mingaleg.hashedPassword = "$6$MTF1jg6OQAMoJ4t9$hR1aan5eu/g0YDlp7CDVCXlnJmmau4nIExDPOaOACJFhpBPCvRNYMi.RwI5ktJgJZWlt6APujxccrYpqutXAq/";
   services.openssh.settings = {
     PermitRootLogin = "no";
     PasswordAuthentication = false;

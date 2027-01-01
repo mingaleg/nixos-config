@@ -7,7 +7,6 @@
   ];
 
   polkitServiceControl.services = [ "wg-quick-wg-home.service" ];
-  age.identityPaths = [ "/root/.ssh/agenix-hosts" ];
 
   wireguardKey.secret = "wireguard-mingamini";
 

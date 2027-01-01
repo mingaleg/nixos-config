@@ -1,8 +1,9 @@
-{ config, pkgs, lib, ... }:
+{ pkgs, ... }:
 
 {
   imports = [
     ../core-common
+    ../agenix-identity.nix
   ];
 
   # ronove's fleet-deployer deploys as mingaleg (passwordless sudo, below).
@@ -14,9 +15,6 @@
     dmidecode
     pciutils
   ];
-
-  # Agenix configuration
-  age.identityPaths = [ "/root/.ssh/agenix-hosts" ];
 
   # Headless server: key-only SSH, no root login
   services.openssh.settings = {
