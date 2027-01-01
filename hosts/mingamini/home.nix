@@ -1,15 +1,10 @@
-{ config, pkgs, lib, nix-vscode-extensions, ... }:
+{ pkgs, ... }:
 
 {
   imports = [ ../../home/desktop.nix ../../home/rclone/cfoods-gdrive.nix ];
 
   # X here runs the intel driver, which does tear-free itself (see default.nix).
   picomBackend = "xrender";
-
-  programs.ssh.settings."github" = {
-    header = "Host github.com";
-    IdentityFile = "~/.ssh/mingaleg-1password";
-  };
 
   # mingamini-specific: Override Chrome with custom scaling for smaller UI
   home.packages = with pkgs; [

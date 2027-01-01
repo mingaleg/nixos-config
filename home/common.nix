@@ -1,6 +1,8 @@
-{ config, pkgs, layout, ... }:
+{ pkgs, ... }:
 
 {
+  imports = [ ./ssh.nix ];
+
   home.username = "mingaleg";
   home.homeDirectory = "/home/mingaleg";
 
@@ -56,32 +58,6 @@
 
   home.sessionVariables = {
     EDITOR = "vim";
-  };
-
-  programs.ssh = {
-    enable = true;
-    enableDefaultConfig = false;
-    # Blocks are ordered by attribute name; `header` keeps those names stable
-    # while the Host patterns themselves stay free-form.
-    settings = {
-      "home-canonicalize" = {
-        header = "Host * !*.* !localhost";
-        CanonicalDomains = layout.domain;
-        CanonicalizeHostname = true;
-        CanonicalizeFallbackLocal = false;
-      };
-      "home-identity" = {
-        header = "Host *.${layout.domain}";
-        IdentityFile = "~/.ssh/mingaleg-masterkey";
-        IdentitiesOnly = true;
-        AddressFamily = "inet";
-      };
-      "home-gw" = {
-        HostName = layout.vpn.server.host;
-        IdentityFile = "~/.ssh/mingaleg-masterkey";
-        IdentitiesOnly = true;
-      };
-    };
   };
 
   home.stateVersion = "25.11";

@@ -1,7 +1,14 @@
-{ config, pkgs, nix-vscode-extensions, ... }:
+{ pkgs, ... }:
 
 {
-  imports = [ ./common.nix ./picom.nix ];
+  imports = [
+    ./common.nix
+    ./i3.nix
+    ./picom.nix
+    ./vscode.nix
+  ];
+
+  githubKey = "mingaleg-1password";
 
   # set cursor size and dpi for 4k monitor
   xresources.properties = {
@@ -23,35 +30,6 @@
     ghostty
   ];
 
-  programs.vscode = {
-    enable = true;
-
-    profiles.default = {
-      enableExtensionUpdateCheck = false;
-      enableUpdateCheck = false;
-
-      extensions = (with pkgs.vscode-extensions; [
-        bbenoist.nix
-        jnoortheen.nix-ide
-
-        ms-python.python
-
-        github.vscode-pull-request-github
-        ms-vscode-remote.remote-ssh
-      ]) ++ (with nix-vscode-extensions.extensions.x86_64-linux.vscode-marketplace; [
-        # For packages not available in https://search.nixos.org/packages?type=packages&query=vscode-extensions
-      ]);
-
-      userSettings = {
-        "git.enableSmartCommit" = true;
-        "git.confirmSync" = false;
-        "git.autofetch" = true;
-        "editor.fontFamily" = "'Droid Sans Mono', 'monospace', monospace, 'Noto Color Emoji'";
-        "terminal.integrated.gpuAcceleration" = "off";
-      };
-    };
-  };
-
   programs.opam = {
     enable = true;
   };
@@ -60,25 +38,8 @@
     TERMINAL = "ghostty";
   };
 
-  # i3, i3blocks and rofi configuration managed via Nix (picom: home/picom.nix)
-  home.file = {
-    ".config/i3/config".source = ../etc/i3/config;
-    ".config/i3blocks/config".source = ../etc/i3blocks/config;
-    ".config/i3blocks/blocks" = {
-      source = ../etc/i3blocks/blocks;
-      recursive = true;
-    };
-    ".config/i3blocks/lib" = {
-      source = ../etc/i3blocks/lib;
-      recursive = true;
-    };
-    ".config/rofi" = {
-      source = ../etc/rofi;
-      recursive = true;
-    };
-    ".config/ghostty/config.ghostty".text = ''
-      theme = Broadcast
-      window-decoration = none
-    '';
-  };
+  home.file.".config/ghostty/config.ghostty".text = ''
+    theme = Broadcast
+    window-decoration = none
+  '';
 }
